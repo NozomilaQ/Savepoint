@@ -695,7 +695,7 @@ private fun CharacterScreen(characters: List<FavoriteCharacter>, onAdd: () -> Un
 @Composable
 private fun StatisticsScreen(games: List<Game>, sessions: List<GameSession>, year: Int, onShare: () -> Unit) {
     var period by remember { mutableStateOf("Год") }
-    val start = if (period == "Год") "$year" else if (period == "Месяц") LocalDate.now().toString().take(7) else ""
+    val start = if (period == "Год") year.toString() else if (period == "Месяц") LocalDate.now().toString().take(7) else ""
     val scoped = if (start.isBlank()) games else games.filter { it.completedAt.startsWith(start) }
     val rated = scoped.filter { it.rating > 0 }
     val average = rated.map { it.rating }.average().takeIf { it.isFinite() } ?: 0.0
@@ -703,45 +703,46 @@ private fun StatisticsScreen(games: List<Game>, sessions: List<GameSession>, yea
     val top = scoped.filter { it.rating > 0 }.sortedByDescending { it.rating }.take(5)
     val monthCounts = (1..12).map { m -> games.count { it.completedAt.startsWith("%04d-%02d".format(year, m)) } }
     val maxMonth = (monthCounts.maxOrNull() ?: 0).coerceAtLeast(1)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 9.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("YOUR YEAR IN GAMES", color = Lilac, fontSize = 9.sp, letterSpacing = 2.6.sp, fontWeight = FontWeight.Bold)
-        Text("Твой год.\nТвоя история.", color = White, fontSize = 32.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 13.dp),
+        verticalArrangement = Arrangement.spacedBy(17.dp)) {
+        Text("YOUR GAME STORY", color = Violet, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+        Text("Игровые итоги.", color = White, fontSize = 31.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.5).sp)
+        Text("Твоя статистика — без лишнего шума.", color = Subtle, fontSize = 12.sp)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("Месяц", "Год", "Всё время").forEach { item ->
                 val active = period == item
                 Surface(onClick = { period = item }, shape = RoundedCornerShape(50.dp),
-                    color = if (active) Violet else Color(0x99FFFFFF), border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
-                    Text(item, color = if (active) White else Subtle, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp))
+                    color = if (active) Color(0xFFE9E0F5) else Color(0xBFFFFFFF),
+                    border = BorderStroke(1.dp, if (active) Color(0xFFBDA9DC) else Color.White)) {
+                    Text(item, color = if (active) Violet else Subtle, fontSize = 10.sp,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
                 }
             }
         }
-        Surface(shape = RoundedCornerShape(30.dp), color = Color(0xDFFFFFFF),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = .13f))) {
-            Column(Modifier.fillMaxWidth().padding(21.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                Text("SAVEPOINT RECAP · $year", color = Lilac, fontSize = 9.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
-                Text(scoped.size.toString(), color = White, fontSize = 76.sp, lineHeight = 78.sp, fontWeight = FontWeight.Black)
-                Text("ИГР В ТВОЕЙ ИСТОРИИ", color = Subtle, fontSize = 10.sp, letterSpacing = 1.5.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        GlassPanel(Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().padding(21.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("SAVEPOINT RECAP · " + year, color = Violet, fontSize = 10.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
+                Text(scoped.size.toString(), color = White, fontSize = 64.sp, fontWeight = FontWeight.Bold, lineHeight = 68.sp)
+                Text("ИГР В ТВОЕЙ ИСТОРИИ", color = Subtle, fontSize = 10.sp, letterSpacing = 1.3.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     EditorialStat("ЧАСОВ", totalHours.toString(), Icons.Default.Schedule, Modifier.weight(1f))
                     EditorialStat("СРЕДНЯЯ ОЦЕНКА", "%.1f".format(average), Icons.Default.Star, Modifier.weight(1f))
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             EditorialStat("ВСЕГО ИГР", games.size.toString(), Icons.Default.SportsEsports, Modifier.weight(1f))
             EditorialStat("ПРОЙДЕНО", games.count { it.status == "Пройдена" }.toString(), Icons.Default.EmojiEvents, Modifier.weight(1f))
             EditorialStat("СЕССИЙ", sessions.size.toString(), Icons.Default.History, Modifier.weight(1f))
         }
-        Surface(shape = RoundedCornerShape(26.dp), color = Color(0xDFFFFFFF), border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Игровая активность", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Text("Завершённые игры по месяцам", color = Subtle, fontSize = 11.sp)
-                Row(Modifier.fillMaxWidth().height(120.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+        GlassPanel(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Активность по месяцам", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text("Завершённые игры · " + year, color = Subtle, fontSize = 11.sp)
+                Row(Modifier.fillMaxWidth().height(116.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
                     monthCounts.forEach { count ->
-                        Box(Modifier.weight(1f).height(if (count == 0) 4.dp else (12f + 98f * count / maxMonth).dp)
-                            .clip(RoundedCornerShape(topStart = 7.dp, topEnd = 7.dp))
-                            .background(Brush.verticalGradient(listOf(Color(0xFFE3B7FF), Color(0xFF8138D2)))))
+                        Box(Modifier.weight(1f).height(if (count == 0) 4.dp else (12f + 94f * count / maxMonth).dp)
+                            .clip(RoundedCornerShape(8.dp)).background(Brush.verticalGradient(listOf(Color(0xFFBFA6E9), Color(0xFF8060BD)))))
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -749,26 +750,26 @@ private fun StatisticsScreen(games: List<Game>, sessions: List<GameSession>, yea
                 }
             }
         }
-        Surface(shape = RoundedCornerShape(26.dp), color = Color(0xDFFFFFFF), border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Твои лучшие игры", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        GlassPanel(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Лучшие игры", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 if (top.isEmpty()) Text("Добавляй оценки — здесь появится твой личный рейтинг.", color = Subtle, fontSize = 11.sp)
                 top.forEachIndexed { i, g ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("%02d".format(i + 1), color = Lilac, fontSize = 13.sp, fontWeight = FontWeight.Black)
-                        AsyncImage(g.coverUrl, g.title, Modifier.size(45.dp, 52.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                        Text("%02d".format(i + 1), color = Violet, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        AsyncImage(g.coverUrl, g.title, Modifier.size(45.dp, 52.dp).clip(RoundedCornerShape(11.dp)), contentScale = ContentScale.Crop)
                         Column(Modifier.weight(1f)) {
                             Text(g.title, color = White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                            Text("${g.hours + g.playtimeMinutes / 60} ч · ${g.status}", color = Subtle, fontSize = 9.sp)
+                            Text((g.hours + g.playtimeMinutes / 60).toString() + " ч · " + g.status, color = Subtle, fontSize = 9.sp)
                         }
-                        Text("★ ${"%.1f".format(g.rating)}", color = Gold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("★ " + "%.1f".format(g.rating), color = Gold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
                 }
             }
         }
-        Button(onClick = onShare, modifier = Modifier.fillMaxWidth().height(55.dp), shape = RoundedCornerShape(17.dp),
+        Button(onClick = onShare, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(18.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Violet)) {
-            Icon(Icons.Default.Share, null); Spacer(Modifier.width(8.dp)); Text("Поделиться игровым годом", fontWeight = FontWeight.Bold)
+            Icon(Icons.Default.Share, null); Spacer(Modifier.width(8.dp)); Text("Поделиться игровым годом", fontWeight = FontWeight.SemiBold)
         }
         Spacer(Modifier.height(10.dp))
     }
