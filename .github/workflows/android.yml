@@ -33,10 +33,10 @@ jobs:
           test -s "$APK"
           unzip -t "$APK"
           grep -Fq 'applicationId = "com.nozomilaq.savepoint"' app/build.gradle.kts
-          grep -Fq 'versionCode = 152' app/build.gradle.kts
-          grep -Fq 'versionName = "1.5.2"' app/build.gradle.kts
+          grep -Fq 'versionCode = 153' app/build.gradle.kts
+          grep -Fq 'versionName = "1.5.3"' app/build.gradle.kts
           mkdir -p release-check
-          cp "$APK" release-check/SAVEPOINT-1.5.2.apk
+          cp "$APK" release-check/SAVEPOINT-1.5.3.apk
           sha256sum release-check/SAVEPOINT-1.5.2.apk | tee release-check/SHA256SUMS.txt
           ls -lh release-check/
       - name: Upload APK artifact
@@ -48,10 +48,10 @@ jobs:
             release-check/SHA256SUMS.txt
           retention-days: 90
       - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release SAVEPOINT 1.5.2')
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release SAVEPOINT 1.5.3')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.5.2
+          tag_name: v1.5.3
           name: SAVEPOINT 1.5.2
           target_commitish: main
           generate_release_notes: true
@@ -59,18 +59,15 @@ jobs:
             release-check/SAVEPOINT-1.5.2.apk
             release-check/SHA256SUMS.txt
           body: |
-            # SAVEPOINT 1.5.2 — Soft Glass redesign
+            # SAVEPOINT 1.5.3 — Midnight Glass
 
-            ## Визуальная система
-            - Светлая воздушная палитра вместо тяжёлого фиолетово-чёрного оформления.
-            - Полупрозрачные поверхности, мягкие границы, спокойные тени и увеличенные скругления.
-            - Новый атмосферный Canvas-фон с медленно движущимися пастельными свечениями и лёгкими световыми деталями.
-            - Обновлены основные материалы карточек, статистических плиток и нижней навигации.
+            ## Полный тёмный редизайн
+            - Возвращена глубокая ночная палитра: чёрный, индиго и фиолетовый вместо светлой темы.
+            - Переработан атмосферный рендерер: многослойные градиенты, движущиеся свечения, мягкие aurora-ленты, частицы и световой проход.
+            - Переработаны полупрозрачные материалы карточек и панелей с тонкими фиолетово-голубыми контурами.
+            - Единая тёмная цветовая система для основных экранов, диалогов, карточек, статистики и навигации.
 
-            ## Игры и коллекция
-            - Сохранены библиотека, каталог Steam/RAWG, карточки игр, данные Steam и резервное копирование.
-            - Существующие записи и связи Room сохраняются; applicationId не меняется.
-
-            ## Совместимость
-            - Android 12 (API 31) и новее.
-            - versionCode 152.
+            ## Техническая часть
+            - Сохранены Jetpack Compose, Room и существующая структура данных; приложение не переписывает и не удаляет библиотеку.
+            - Сохранён applicationId для обновления поверх предыдущей установки при совпадении подписи.
+            - Android 12 (API 31) и новее; versionCode 153.
