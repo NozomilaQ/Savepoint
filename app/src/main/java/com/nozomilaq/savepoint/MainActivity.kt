@@ -85,7 +85,7 @@ class MainActivity : ComponentActivity() {
    }
    AnimatedContent(tab, label = "main screen", modifier = Modifier.weight(1f)) { page ->
     when (page) {
-     "Главная" -> HomePage(games, done, hours, yearGames.size, { adding = true }, { selected = it }, { tab = "Статистика" })
+     "Главная" -> HomePage(games, done, hours, yearGames.size, { adding = true }, { selected = it }, { tab = "Статистика" }, { tab = "Игры" }, { tab = "Желаемое" }, { tab = "Персонажи" })
      "Игры" -> GamesPage(games, { adding = true }, { selected = it })
      "Каталог" -> CatalogPage(
       catalogQuery,
@@ -93,22 +93,27 @@ class MainActivity : ComponentActivity() {
       catalogResults,
       catalogBusy,
       rawgKey,
+      message,
       {
        if (catalogQuery.isNotBlank()) scope.launch {
         catalogBusy = true
         message = ""
-        try { catalogResults = GameServices.searchRawg(catalogQuery, rawgKey) }
+        try { catalogResults = if (rawgKey.isNotBlank()) GameServices.searchRawg(catalogQuery, rawgKey) else GameServices.searchSteamStore(catalogQuery) }
         catch (e: Exception) { message = e.message ?: "Не удалось выполнить поиск" }
-        catalogBusy = false
+        finally { catalogBusy = false }
        }
       },
       { item ->
        scope.launch {
         try {
-         val detail = GameServices.rawgDetails(item.id, rawgKey)
-         val externalId = "rawg:" + item.id
-         val exists = dao.findExternal(externalId)
-         if (exists == null) dao.insert(Game(title=detail.title, coverUrl=detail.cover, description=detail.description, genres=detail.genres, platforms=detail.platforms, releaseDate=detail.released, source="rawg", externalId=externalId))
+         val game = if (item.source == "steamstore") {
+          Game(title=item.title, coverUrl=item.cover, platforms="Steam", source="steamstore", externalId="steamstore:"+item.id)
+         } else {
+          val detail = GameServices.rawgDetails(item.id, rawgKey)
+          Game(title=detail.title, coverUrl=detail.cover, description=detail.description, genres=detail.genres, platforms=detail.platforms, releaseDate=detail.released, source="rawg", externalId="rawg:"+item.id)
+         }
+         val exists = dao.findExternal(game.externalId)
+         if (exists == null) dao.insert(game)
          message = if (exists == null) "Добавлено в библиотеку" else "Эта игра уже есть в библиотеке"
         } catch (e: Exception) { message = e.message ?: "Ошибка добавления" }
        }
@@ -132,7 +137,7 @@ class MainActivity : ComponentActivity() {
          importing=false
         }
        }, message)
-     else -> HomePage(games, done, hours, yearGames.size, { adding = true }, { selected = it }, { tab = "Статистика" })
+     else -> HomePage(games, done, hours, yearGames.size, { adding = true }, { selected = it }, { tab = "Статистика" }, { tab = "Игры" }, { tab = "Желаемое" }, { tab = "Персонажи" })
     }
    }
    NavigationBar(containerColor = Color(0xE6171029), tonalElevation = 0.dp) {
