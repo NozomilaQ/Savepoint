@@ -942,13 +942,15 @@ private fun GameDetailDialog(game: Game, sessions: List<GameSession>, onMetadata
     var edit by remember(game.id) { mutableStateOf(false) }
     var addSession by remember(game.id) { mutableStateOf(false) }
     var loadingStore by remember(game.id) { mutableStateOf(false) }
+    var storeAttempted by remember(game.id) { mutableStateOf(false) }
     var storeError by remember(game.id) { mutableStateOf("") }
     val context = LocalContext.current
     val totalMinutes = game.hours * 60 + game.playtimeMinutes
     LaunchedEffect(game.externalId, game.screenshotsJson) {
         val appId = game.externalId.substringAfter(":")
         if ((game.source == "steam" || game.source == "steamstore") &&
-            appId.matches(Regex("\\d+")) && game.screenshotsJson == "[]") {
+            appId.matches(Regex("\\d+")) && game.screenshotsJson == "[]" && !storeAttempted) {
+            storeAttempted = true
             loadingStore = true
             runCatching { GameServices.steamDetails(appId) }
                 .onSuccess { detail ->
