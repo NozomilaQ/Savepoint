@@ -1,6 +1,8 @@
 package com.nozomilaq.savepoint.data
 import android.content.Context
 import androidx.room.*
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(entities = [Game::class, FavoriteCharacter::class], version = 2, exportSchema = false)
 abstract class SavepointDatabase : RoomDatabase() {
  abstract fun games(): GameDao
