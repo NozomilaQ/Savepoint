@@ -103,7 +103,7 @@ class MainActivity : ComponentActivity() {
         if (exists == null) dao.insert(Game(title=detail.title, coverUrl=detail.cover, description=detail.description, genres=detail.genres, platforms=detail.platforms, releaseDate=detail.released, source="rawg", externalId="rawg:${item.id}"))
         message = if (exists == null) "Добавлено в библиотеку" else "Эта игра уже есть в библиотеке"
        } catch(e: Exception) { message=e.message ?: "Ошибка добавления" }
-      } })
+      } }
      )
      "Желаемое" -> GamesPage(games.filter { it.status == "Хочу пройти" }, { adding = true }, { selected = it }, "Список желаемого")
      "Персонажи" -> CharactersPage(characters, { addingCharacter = true }, { id -> scope.launch { characterDao.delete(id) } })
