@@ -88,7 +88,9 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable private fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
- Surface(modifier, RoundedCornerShape(23.dp), color = Color(0xB52B2045), border = BorderStroke(1.dp, Color.White.copy(alpha = .13f)), shadowElevation = 7.dp, content = content)
+ Surface(modifier = modifier, shape = RoundedCornerShape(23.dp), color = Color(0xB52B2045), border = BorderStroke(1.dp, Color.White.copy(alpha = .13f)), shadowElevation = 7.dp) {
+  Column(content = content)
+ }
 }
 @Composable private fun HomePage(games: List<Game>, done: Int, hours: Int, add: () -> Unit, open: (Game) -> Unit) {
  Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
