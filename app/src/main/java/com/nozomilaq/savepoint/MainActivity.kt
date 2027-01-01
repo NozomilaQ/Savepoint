@@ -554,32 +554,34 @@ private fun LibraryScreen(games: List<Game>, title: String, onAdd: () -> Unit, o
 }
 @Composable
 private fun GamePosterCard(game: Game, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = RoundedCornerShape(22.dp), color = Color(0xDFFFFFFF),
-        border = BorderStroke(1.dp, Color(0x99FFFFFF)), shadowElevation = 9.dp) {
+    Surface(onClick = onClick, shape = RoundedCornerShape(27.dp), color = Color(0xDFFFFFFF),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = .96f)), shadowElevation = 5.dp) {
         Column {
-            Box(Modifier.fillMaxWidth().height(205.dp).background(Brush.linearGradient(listOf(Color(0xFFE6DFEF), Color(0xFFF3EFF7))))) {
+            Box(Modifier.fillMaxWidth().height(205.dp).background(Color(0xFFE9E3F0))) {
                 if (game.coverUrl.isNotBlank()) AsyncImage(game.coverUrl, game.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.SportsEsports, null, tint = Lilac.copy(alpha = .8f), modifier = Modifier.size(44.dp))
+                    Icon(Icons.Default.SportsEsports, null, tint = Violet, modifier = Modifier.size(42.dp))
                 }
-                Box(Modifier.fillMaxWidth().height(78.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE810091E)))))
-                if (game.isFavorite) Icon(Icons.Default.Favorite, null, tint = Color(0xFFFF83B8), modifier = Modifier.align(Alignment.TopEnd).padding(10.dp))
-                Surface(Modifier.align(Alignment.BottomStart).padding(9.dp), color = Violet.copy(alpha = .85f), shape = RoundedCornerShape(8.dp)) {
-                    Text(game.status, color = White, fontSize = 9.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp), maxLines = 1)
+                Box(Modifier.fillMaxWidth().height(64.dp).align(Alignment.BottomCenter)
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x55000000)))))
+                if (game.isFavorite) Surface(Modifier.align(Alignment.TopEnd).padding(10.dp), shape = CircleShape, color = Color(0xDFFFFFFF)) {
+                    Icon(Icons.Default.Favorite, null, tint = Color(0xFFE17B9C), modifier = Modifier.padding(7.dp).size(15.dp))
+                }
+                Surface(Modifier.align(Alignment.BottomStart).padding(10.dp), color = Color(0xEFFFFFFF), shape = RoundedCornerShape(50.dp)) {
+                    Text(game.status, color = Color(0xFF5C477B), fontSize = 9.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), maxLines = 1)
                 }
             }
-            Column(Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text(game.title, color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("${game.hours + game.playtimeMinutes / 60} ч", color = Subtle, fontSize = 10.sp)
-                    Spacer(Modifier.weight(1f))
-                    if (game.rating > 0) Text("★ ${"%.1f".format(game.rating)}", color = Gold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text(game.platforms.ifBlank { "Моя библиотека" }, color = Subtle, fontSize = 9.sp, maxLines = 1, modifier = Modifier.weight(1f), overflow = TextOverflow.Ellipsis)
+                    if (game.rating > 0) Text("★ " + "%.1f".format(game.rating), color = Gold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 }
             }
         }
     }
 }
-
 @Composable
 private fun GameListCard(game: Game, onClick: () -> Unit) {
     Surface(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
@@ -651,38 +653,42 @@ private fun CatalogScreen(query: String, onQuery: (String) -> Unit, results: Lis
 @Composable
 private fun CharacterScreen(characters: List<FavoriteCharacter>, onAdd: () -> Unit,
                             onEdit: (FavoriteCharacter) -> Unit, onDelete: (FavoriteCharacter) -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
-        Row(Modifier.padding(top = 10.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("THE ONES YOU REMEMBER", color = Lilac, fontSize = 9.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
-                Text("Любимые герои", color = White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-                Text("${characters.size} персонажей в коллекции", color = Subtle, fontSize = 12.sp)
-            }
-            Surface(onClick = onAdd, shape = CircleShape, color = Violet) {
-                Box(Modifier.size(46.dp), contentAlignment = Alignment.Center) { Icon(Icons.Default.Add, null, tint = White) }
-            }
+    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+        Column(Modifier.padding(top = 14.dp, bottom = 17.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("CHARACTER ARCHIVE", color = Violet, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+            Text("Твои персонажи", color = White, fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.5).sp)
+            Text("Любимые герои из игровых миров.", color = Subtle, fontSize = 12.sp)
         }
-        if (characters.isEmpty()) EmptyPanel("Герои, которых не забыть", "Собирай персонажей из любимых игр, добавляй арты и личные заметки.", "Добавить персонажа", onAdd)
-        else LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(bottom = 18.dp)) {
-            items(characters, key = { it.id }) { c ->
-                Surface(shape = RoundedCornerShape(22.dp), color = Color(0xDFFFFFFF),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
-                    Column {
-                        Box(Modifier.fillMaxWidth().height(190.dp).background(Color(0xFFE9E3F0))) {
-                            if (c.imageUrl.isNotBlank()) AsyncImage(c.imageUrl, c.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                            else Icon(Icons.Default.Person, null, tint = Lilac, modifier = Modifier.align(Alignment.Center).size(55.dp))
-                            Box(Modifier.fillMaxWidth().height(70.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xEE160D24)))))
-                            IconButton(onClick = { onDelete(c) }, modifier = Modifier.align(Alignment.TopEnd)) {
-                                Icon(Icons.Default.DeleteOutline, null, tint = White)
+        if (characters.isEmpty()) {
+            EmptyPanel("Галерея пока пуста", "Добавляй героев из своих игр, сохраняй арты и личные заметки.", "Добавить персонажа", onAdd)
+        } else {
+            Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(characters.size.toString() + " персонажей", color = Subtle, fontSize = 11.sp)
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onAdd) { Icon(Icons.Default.Add, null, tint = Violet); Text("Добавить", color = Violet) }
+            }
+            LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(13.dp), horizontalArrangement = Arrangement.spacedBy(13.dp),
+                contentPadding = PaddingValues(bottom = 18.dp)) {
+                items(characters, key = { it.id }) { c ->
+                    Surface(shape = RoundedCornerShape(25.dp), color = Color(0xDFFFFFFF),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = .96f)), shadowElevation = 5.dp) {
+                        Column {
+                            Box(Modifier.fillMaxWidth().height(190.dp).background(Color(0xFFE9E2F0))) {
+                                if (c.imageUrl.isNotBlank()) AsyncImage(c.imageUrl, c.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                else Icon(Icons.Default.Person, null, tint = Violet, modifier = Modifier.align(Alignment.Center).size(52.dp))
+                                IconButton(onClick = { onDelete(c) }, modifier = Modifier.align(Alignment.TopEnd)) {
+                                    Surface(shape = CircleShape, color = Color(0xDFFFFFFF)) {
+                                        Icon(Icons.Default.DeleteOutline, null, tint = Color(0xFFB85E76), modifier = Modifier.padding(7.dp).size(17.dp))
+                                    }
+                                }
                             }
-                        }
-                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text(c.name, color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(c.gameTitle.ifBlank { "Игра не указана" }, color = Lilac, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            if (c.note.isNotBlank()) Text(c.note, color = Subtle, fontSize = 9.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            TextButton(onClick = { onEdit(c) }, contentPadding = PaddingValues(0.dp)) { Text("ИЗМЕНИТЬ", color = Lilac, fontSize = 9.sp) }
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text(c.name, color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(c.gameTitle.ifBlank { "Игра не указана" }, color = Violet, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                if (c.note.isNotBlank()) Text(c.note, color = Subtle, fontSize = 9.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                TextButton(onClick = { onEdit(c) }, contentPadding = PaddingValues(0.dp)) { Text("Изменить", color = Violet, fontSize = 10.sp) }
+                            }
                         }
                     }
                 }
