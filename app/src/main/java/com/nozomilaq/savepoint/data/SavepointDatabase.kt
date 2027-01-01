@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [Game::class, FavoriteCharacter::class, GameSession::class], version = 3, exportSchema = false)
+@Database(entities = [Game::class, FavoriteCharacter::class, GameSession::class], version = 4, exportSchema = false)
 abstract class SavepointDatabase : RoomDatabase() {
     abstract fun games(): GameDao
     abstract fun characters(): CharacterDao
@@ -45,9 +45,22 @@ abstract class SavepointDatabase : RoomDatabase() {
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_game_sessions_gameId ON game_sessions(gameId)")
             }
         }
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE games ADD COLUMN headerImageUrl TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE games ADD COLUMN screenshotsJson TEXT NOT NULL DEFAULT '[]'")
+                db.execSQL("ALTER TABLE games ADD COLUMN moviesJson TEXT NOT NULL DEFAULT '[]'")
+                db.execSQL("ALTER TABLE games ADD COLUMN minimumRequirements TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE games ADD COLUMN recommendedRequirements TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE games ADD COLUMN developers TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE games ADD COLUMN publishers TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE games ADD COLUMN metacritic INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE games ADD COLUMN website TEXT NOT NULL DEFAULT ''")
+            }
+        }
         fun get(context: Context): SavepointDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, SavepointDatabase::class.java, "savepoint.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
         }
     }
 }
