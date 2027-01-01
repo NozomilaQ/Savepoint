@@ -37,14 +37,14 @@ jobs:
           grep -Fq 'versionName = "1.5.3"' app/build.gradle.kts
           mkdir -p release-check
           cp "$APK" release-check/SAVEPOINT-1.5.3.apk
-          sha256sum release-check/SAVEPOINT-1.5.2.apk | tee release-check/SHA256SUMS.txt
+          sha256sum release-check/SAVEPOINT-1.5.3.apk | tee release-check/SHA256SUMS.txt
           ls -lh release-check/
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SAVEPOINT-1.5.2
+          name: SAVEPOINT-1.5.3
           path: |
-            release-check/SAVEPOINT-1.5.2.apk
+            release-check/SAVEPOINT-1.5.3.apk
             release-check/SHA256SUMS.txt
           retention-days: 90
       - name: Publish GitHub Release
@@ -52,11 +52,11 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.5.3
-          name: SAVEPOINT 1.5.2
+          name: SAVEPOINT 1.5.3
           target_commitish: main
           generate_release_notes: true
           files: |
-            release-check/SAVEPOINT-1.5.2.apk
+            release-check/SAVEPOINT-1.5.3.apk
             release-check/SHA256SUMS.txt
           body: |
             # SAVEPOINT 1.5.3 — Midnight Glass
