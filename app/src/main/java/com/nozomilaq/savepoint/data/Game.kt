@@ -22,7 +22,16 @@ data class Game(
     val source: String = "manual",
     val externalId: String = "",
     val isFavorite: Boolean = false,
-    val playtimeMinutes: Int = 0
+    val playtimeMinutes: Int = 0,
+    val headerImageUrl: String = "",
+    val screenshotsJson: String = "[]",
+    val moviesJson: String = "[]",
+    val minimumRequirements: String = "",
+    val recommendedRequirements: String = "",
+    val developers: String = "",
+    val publishers: String = "",
+    val metacritic: Int = 0,
+    val website: String = ""
 )
 
 @Entity(tableName = "characters")
