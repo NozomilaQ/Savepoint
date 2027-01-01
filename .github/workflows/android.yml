@@ -33,7 +33,7 @@ jobs:
           path: SAVEPOINT-0.5.0.apk
           retention-days: 30
       - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && github.event.head_commit.message == 'Release SAVEPOINT 0.5.0'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release SAVEPOINT 0.5.0')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.5.0
