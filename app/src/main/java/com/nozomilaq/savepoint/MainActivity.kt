@@ -8,6 +8,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -233,7 +235,7 @@ class MainActivity : ComponentActivity() {
   OutlinedTextField(query,{query=it},modifier=Modifier.fillMaxWidth(),singleLine=true,placeholder={Text("Найти игру в библиотеке…",fontSize=12.sp)},leadingIcon={Icon(Icons.Default.Search,null,tint=Muted)},shape=RoundedCornerShape(16.dp),colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Violet,unfocusedBorderColor=Color.White.copy(alpha=.15f),focusedTextColor=Ink,unfocusedTextColor=Ink,cursorColor=Violet))
   Spacer(Modifier.height(10.dp))
   Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-   listOf("Все","Играю","Пройдена","Брошена","Хочу пройти").forEach { item -> FilterChip(selected=filter==item,onClick={filter=item},label={Text(item,fontSize=11.sp)},shape=RoundedCornerShape(13.dp),colors=FilterChipDefaults.filterChipColors(selectedContainerColor=Color(0xFF8A4BD1),selectedLabelColor=Ink,labelColor=Muted)) }
+   listOf("Все","Играю","Пройдена","Брошена","Хочу пройти").forEach { item -> FilterChip(selected=filter==item,onClick={filter=item},label={Text(item,fontSize=11.sp)},shape=RoundedCornerShape(13.dp),colors=FilterChipDefaults.filterChipColors(selectedContainerColor=Color(0xFF8A4BD1) ,selectedLabelColor=Ink)) }
   }
   if(filtered.isEmpty()) { Box(Modifier.fillMaxSize().padding(top=18.dp),contentAlignment=Alignment.TopCenter) { EmptyState(Icons.Default.SportsEsports,if(games.isEmpty())"Библиотека пока пуста" else "Ничего не найдено",if(games.isEmpty())"Добавь игру — и она появится в твоей истории." else "Попробуй изменить запрос или выбрать другой статус.",if(games.isEmpty())"Добавить игру" else "Сбросить фильтр",{if(games.isEmpty())add() else {query="";filter="Все"}}) } }
   else LazyColumn(modifier=Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(9.dp),contentPadding=PaddingValues(top=12.dp,bottom=18.dp)) { items(filtered,key={it.id}) { game -> GameRow(game) { open(game) } } }
@@ -291,7 +293,7 @@ class MainActivity : ComponentActivity() {
    items(chars.size,key={chars[it].id}) { index -> val character=chars[index]
     Surface(shape=RoundedCornerShape(18.dp),color=Color(0xB52A1D43),border=BorderStroke(1.dp,Color.White.copy(alpha=.10f))) {
      Column {
-      if(character.imageUrl.isNotBlank()) AsyncImage(model=character.imageUrl,contentDescription=character.name,modifier=Modifier.fillMaxWidth().height(160.dp)) else Box(Modifier.fillMaxWidth().height(160.dp).background(Brush.linearGradient(listOf(Color(0xFF7543A7),Color(0xFF261A3C))),contentAlignment=Alignment.Center) { Icon(Icons.Default.Person,null,tint=Color(0xFFD7B0FF),modifier=Modifier.size(56.dp)) }
+      if(character.imageUrl.isNotBlank()) AsyncImage(model=character.imageUrl,contentDescription=character.name,modifier=Modifier.fillMaxWidth().height(160.dp)) else Box(Modifier.fillMaxWidth().height(160.dp).background(Brush.linearGradient(listOf(Color(0xFF7543A7),Color(0xFF261A3C)))),contentAlignment=Alignment.Center) { Icon(Icons.Default.Person,null,tint=Color(0xFFD7B0FF),modifier=Modifier.size(56.dp)) }
       Column(Modifier.padding(11.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) { Text(character.name,color=Ink,fontWeight=FontWeight.Bold,fontSize=13.sp,maxLines=1,overflow=TextOverflow.Ellipsis); Text(character.gameTitle.ifBlank{"Игра не указана"},color=Muted,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis); if(character.note.isNotBlank()) Text(character.note,color=Muted,fontSize=9.sp,maxLines=2,overflow=TextOverflow.Ellipsis); TextButton(onClick={delete(character.id)},contentPadding=PaddingValues(0.dp)) { Icon(Icons.Default.DeleteOutline,null,tint=Muted,modifier=Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Удалить",color=Muted,fontSize=10.sp) } }
      }
     }
