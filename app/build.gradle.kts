@@ -7,7 +7,7 @@ plugins {
 android {
  namespace = "com.nozomilaq.savepoint"
  compileSdk = 36
- defaultConfig { applicationId = "com.nozomilaq.savepoint"; minSdk = 26; targetSdk = 36; versionCode = 10; versionName = "0.1.0" }
+ defaultConfig { applicationId = "com.nozomilaq.savepoint"; minSdk = 26; targetSdk = 36; versionCode = 50; versionName = "0.5.0" }
  buildFeatures { compose = true }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 }
