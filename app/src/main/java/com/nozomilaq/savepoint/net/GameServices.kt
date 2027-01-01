@@ -131,7 +131,7 @@ object GameServices {
             .filter { it.isNotBlank() }.joinToString(", ")
         val platformObject = data.optJSONObject("platforms")
         val platforms = platformObject?.let { p ->
-            listOf("windows", "mac", "linux").filter { p.optJSONObject(it)?.optBoolean("support") == true }
+            listOf("windows", "mac", "linux").filter { p.optBoolean(it) }
                 .joinToString(", ") { it.replaceFirstChar(Char::uppercase) }
         }.orEmpty().ifBlank { "Steam" }
         return CatalogGame(
@@ -148,8 +148,8 @@ object GameServices {
             moviesJson = movies.toString(),
             minimumRequirements = minimum,
             recommendedRequirements = recommended,
-            developers = developers?.let { (0 until it.length()).mapNotNull(it::optString).joinToString(", ") }.orEmpty(),
-            publishers = publishers?.let { (0 until it.length()).mapNotNull(it::optString).joinToString(", ") }.orEmpty(),
+            developers = developers?.let { array -> (0 until array.length()).map { index -> array.optString(index) }.filter { it.isNotBlank() }.joinToString(", ") }.orEmpty(),
+            publishers = publishers?.let { array -> (0 until array.length()).map { index -> array.optString(index) }.filter { it.isNotBlank() }.joinToString(", ") }.orEmpty(),
             metacritic = data.optJSONObject("metacritic")?.optInt("score") ?: 0,
             website = data.optString("website")
         )
