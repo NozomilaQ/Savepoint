@@ -106,6 +106,7 @@ SAVEPOINT — независимый проект, не связанный с Va
 - Собственный визуальный движок: анимированная атмосферная подсветка, орбитальные детали и единый glass-материал.
 - Карточки Steam: подробное описание, скриншоты, трейлеры, системные требования, разработчик, издатель и Metacritic.
 - Данные Steam сохраняются локально и попадают в резервные копии.
+- Каталог Steam и импорт библиотеки используют единый AppID, чтобы не создавать дубликаты.
 - Требуется Android 12 или новее.
 
 Steam Store metadata is provided by Steam's public store endpoint. Steam library import uses the Steam Web API and requires a public game-library profile and a personal API key. SAVEPOINT never asks for a Steam password.
