@@ -553,10 +553,10 @@ private fun LibraryScreen(games: List<Game>, title: String, onAdd: () -> Unit, o
 }
 @Composable
 private fun GamePosterCard(game: Game, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = RoundedCornerShape(19.dp), color = SurfaceGlass,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = .12f)), shadowElevation = 5.dp) {
+    Surface(onClick = onClick, shape = RoundedCornerShape(22.dp), color = Color(0xD91A142B),
+        border = BorderStroke(1.dp, Color(0x557F68A8)), shadowElevation = 9.dp) {
         Column {
-            Box(Modifier.fillMaxWidth().height(166.dp).background(Brush.linearGradient(listOf(Color(0xFF56377B), Color(0xFF211630))))) {
+            Box(Modifier.fillMaxWidth().height(205.dp).background(Brush.linearGradient(listOf(Color(0xFF56377B), Color(0xFF211630))))) {
                 if (game.coverUrl.isNotBlank()) AsyncImage(game.coverUrl, game.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Icon(Icons.Default.SportsEsports, null, tint = Lilac.copy(alpha = .8f), modifier = Modifier.size(44.dp))
@@ -628,15 +628,15 @@ private fun CatalogScreen(query: String, onQuery: (String) -> Unit, results: Lis
             EmptyPanel("Мир игр огромен", "Введи название и найди игру, которую захочется сохранить в своей истории.", "Искать игры", search)
         } else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 0.dp, top = 14.dp, end = 0.dp, bottom = 15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             items(results, key = { it.source + it.id }) { item ->
-                Surface(shape = RoundedCornerShape(21.dp), color = Color(0xC9231738),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
-                    Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        AsyncImage(item.cover, item.title, Modifier.size(91.dp, 72.dp).clip(RoundedCornerShape(13.dp)), contentScale = ContentScale.Crop)
+                Surface(shape = RoundedCornerShape(23.dp), color = Color(0xD91B1630),
+                    border = BorderStroke(1.dp, Color(0x557F68A8)), shadowElevation = 8.dp) {
+                    Row(Modifier.fillMaxWidth().padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+                        AsyncImage(item.cover, item.title, Modifier.size(82.dp, 108.dp).clip(RoundedCornerShape(14.dp)), contentScale = ContentScale.Crop)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text(item.title, color = White, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(item.title, color = White, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 17.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
                             Text(listOf(item.released.take(4), item.genres, item.platforms).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { "STEAM STORE" },
-                                color = Subtle, fontSize = 9.sp, maxLines = 2)
+                                color = Subtle, fontSize = 10.sp, maxLines = 2)
                         }
                         Surface(onClick = { add(item) }, shape = CircleShape, color = Color(0xFF8F4BD2)) {
                             Box(Modifier.size(37.dp), contentAlignment = Alignment.Center) { Icon(Icons.Default.Add, null, tint = White) }
@@ -847,7 +847,7 @@ private fun SettingsScreen(rawg: String, onRawg: (String) -> Unit, steam: String
         if (notice.isNotBlank()) Text(notice, color = Lilac, fontSize = 11.sp, lineHeight = 16.sp)
         GlassPanel(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("SAVEPOINT 1.5.0", color = White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text("SAVEPOINT 1.5.1", color = White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Text("$gamesCount игр · Android 12+ · Steam · RAWG · Wrapped", color = Subtle, fontSize = 10.sp)
             }
         }
