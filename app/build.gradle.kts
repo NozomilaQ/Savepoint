@@ -11,10 +11,10 @@ android {
 
     defaultConfig {
         applicationId = "com.nozomilaq.savepoint"
-        minSdk = 26
+        minSdk = 31
         targetSdk = 36
-        versionCode = 100
-        versionName = "1.0.0"
+        versionCode = 150
+        versionName = "1.5.0"
     }
 
     buildFeatures { compose = true }

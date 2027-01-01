@@ -16,6 +16,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -145,117 +146,130 @@ private fun SavepointApp(db: SavepointDatabase) {
     val yearGames = games.filter { it.completedAt.startsWith(year.toString()) }
     val favoriteCount = games.count { it.isFavorite }
 
-    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Night, Color(0xFF21133A), Night)))) {
-        Box(Modifier.size(300.dp).offset((-150).dp, (-120).dp).blur(100.dp).background(Color(0x665E2498), CircleShape))
-        Box(Modifier.size(260.dp).align(Alignment.BottomEnd).offset(120.dp, 80.dp).blur(100.dp).background(Color(0x554D2588), CircleShape))
-        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            Row(
-                Modifier.fillMaxWidth().padding(start = 22.dp, end = 16.dp, top = 13.dp, bottom = 9.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text("SAVEPOINT ✦", color = White, fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = (-.8).sp)
-                    Text("ТВОЯ ИГРОВАЯ ИСТОРИЯ", color = Subtle, fontSize = 9.sp, letterSpacing = 2.8.sp)
+        Box(Modifier.fillMaxSize().background(Brush.linearGradient(
+            0f to Color(0xFF0B0715), .48f to Color(0xFF1A0D2C), 1f to Color(0xFF10091E)
+        ))) {
+            Box(Modifier.size(360.dp).offset((-170).dp, (-150).dp).blur(115.dp).background(Color(0x775D20A8), CircleShape))
+            Box(Modifier.size(290.dp).align(Alignment.BottomEnd).offset(130.dp, 80.dp).blur(110.dp).background(Color(0x554F1E8B), CircleShape))
+            Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 22.dp, end = 16.dp, top = 13.dp, bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("SAVEPOINT", color = White, fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = (-1.1).sp)
+                            Spacer(Modifier.width(6.dp))
+                            Icon(Icons.Default.AutoAwesome, null, tint = Lilac, modifier = Modifier.size(19.dp))
+                        }
+                        Text("YOUR PLAYING STORY", color = Subtle, fontSize = 9.sp, letterSpacing = 3.1.sp)
+                    }
+                    Surface(onClick = { tab = "Настройки" }, shape = CircleShape,
+                        color = Color.White.copy(alpha = .07f), border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
+                        Box(Modifier.size(43.dp), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.Settings, null, tint = Lilac, modifier = Modifier.size(21.dp))
+                        }
+                    }
                 }
-                IconButton(onClick = { tab = "Настройки" }) {
-                    Icon(Icons.Default.Settings, null, tint = Lilac, modifier = Modifier.size(25.dp))
-                }
-            }
-            AnimatedContent(tab, label = "main-navigation", modifier = Modifier.weight(1f)) { page ->
-                when (page) {
-                    "Главная" -> HomeScreen(games, yearGames, totalHours, done,
-                        onOpen = { selected = it }, onAdd = { addingGame = true },
-                        onLibrary = { tab = "Игры" }, onStats = { tab = "Статистика" },
-                        onCatalog = { tab = "Каталог" }, onWishlist = { tab = "Желаемое" })
-                    "Игры" -> LibraryScreen(games, "Мои игры", { addingGame = true }, { selected = it })
-                    "Желаемое" -> LibraryScreen(games.filter { it.status == "Хочу пройти" }, "Список желаемого", { addingGame = true }, { selected = it })
-                    "Каталог" -> CatalogScreen(catalogQuery, { catalogQuery = it }, catalogResults, catalogBusy, notice,
-                        search = {
-                            if (catalogQuery.isNotBlank()) scope.launch {
-                                catalogBusy = true; notice = ""
-                                try {
-                                    catalogResults = if (rawgKey.isNotBlank()) GameServices.searchRawg(catalogQuery, rawgKey)
-                                    else GameServices.searchSteamStore(catalogQuery)
-                                } catch (e: Exception) { notice = e.message ?: "Не удалось выполнить поиск" }
-                                finally { catalogBusy = false }
-                            }
-                        },
-                        add = { item -> scope.launch {
-                            runCatching {
-                                val game = if (item.source == "steamstore") {
-                                    Game(title = item.title, coverUrl = item.cover, platforms = "Steam", source = "steamstore", externalId = "steamstore:${item.id}")
-                                } else {
-                                    val detail = GameServices.rawgDetails(item.id, rawgKey)
-                                    Game(title = detail.title, coverUrl = detail.cover, description = detail.description,
-                                        genres = detail.genres, platforms = detail.platforms, releaseDate = detail.released,
-                                        source = "rawg", externalId = "rawg:${item.id}")
+                AnimatedContent(tab, label = "main-navigation", modifier = Modifier.weight(1f)) { page ->
+                    when (page) {
+                        "Главная" -> HomeScreen(games, yearGames, totalHours, done,
+                            onOpen = { selected = it }, onAdd = { addingGame = true },
+                            onLibrary = { tab = "Игры" }, onStats = { tab = "Статистика" },
+                            onCatalog = { tab = "Каталог" }, onWishlist = { tab = "Желаемое" })
+                        "Игры" -> LibraryScreen(games, "Мои игры", { addingGame = true }, { selected = it })
+                        "Желаемое" -> LibraryScreen(games.filter { it.status == "Хочу пройти" }, "Список желаемого", { addingGame = true }, { selected = it })
+                        "Каталог" -> CatalogScreen(catalogQuery, { catalogQuery = it }, catalogResults, catalogBusy, notice,
+                            search = {
+                                if (catalogQuery.isNotBlank()) scope.launch {
+                                    catalogBusy = true; notice = ""
+                                    try { catalogResults = if (rawgKey.isNotBlank()) GameServices.searchRawg(catalogQuery, rawgKey) else GameServices.searchSteamStore(catalogQuery) }
+                                    catch (e: Exception) { notice = e.message ?: "Не удалось выполнить поиск" }
+                                    finally { catalogBusy = false }
                                 }
-                                val exists = db.games().findExternal(game.externalId)
-                                if (exists == null) db.games().insert(game)
-                                if (exists == null) "Добавлено в библиотеку" else "Эта игра уже есть в библиотеке"
-                            }.onSuccess { notice = it }.onFailure { notice = it.message ?: "Ошибка добавления" }
-                        } })
-                    "Персонажи" -> CharacterScreen(characters, onAdd = { editingCharacter = null; addingCharacter = true },
-                        onEdit = { editingCharacter = it; addingCharacter = true },
-                        onDelete = { scope.launch { db.characters().delete(it.id) } })
-                    "Статистика" -> StatisticsScreen(games, sessions, year, onShare = { shareWrapped(context, games, sessions, year) })
-                    "Настройки" -> SettingsScreen(
-                        rawgKey, { rawgKey = it; prefs.edit().putString("rawg_key", it).apply() },
-                        steamKey, { steamKey = it; prefs.edit().putString("steam_key", it).apply() },
-                        steamProfile, { steamProfile = it; prefs.edit().putString("steam_profile", it).apply() },
-                        importing, notice,
-                        onImport = {
-                            scope.launch {
-                                importing = true; notice = ""
-                                try {
-                                    val imported = GameServices.importSteam(steamProfile, steamKey)
-                                    var added = 0; var updated = 0
-                                    imported.forEach { incoming ->
-                                        val existing = db.games().findExternal(incoming.externalId)
-                                        if (existing == null) { db.games().insert(incoming); added++ }
-                                        else {
-                                            db.games().update(existing.copy(
-                                                hours = incoming.hours,
-                                                coverUrl = existing.coverUrl.ifBlank { incoming.coverUrl },
-                                                title = existing.title.ifBlank { incoming.title }
-                                            ))
-                                            updated++
-                                        }
+                            },
+                            add = { item -> scope.launch {
+                                runCatching {
+                                    val game = if (item.source == "steamstore") Game(title = item.title, coverUrl = item.cover, platforms = "Steam", source = "steamstore", externalId = "steamstore:${item.id}")
+                                    else {
+                                        val detail = GameServices.rawgDetails(item.id, rawgKey)
+                                        Game(title = detail.title, coverUrl = detail.cover, description = detail.description, genres = detail.genres,
+                                            platforms = detail.platforms, releaseDate = detail.released, source = "rawg", externalId = "rawg:${item.id}")
                                     }
-                                    notice = "Steam синхронизирован: добавлено $added, обновлено $updated. Статусы и оценки сохранены."
-                                } catch (e: Exception) { notice = e.message ?: "Ошибка синхронизации Steam" }
-                                finally { importing = false }
-                            }
-                        },
-                        onOpenSteam = {
-                            val url = normalizeSteamUrl(steamProfile)
-                            if (url != null) runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-                            else notice = "Сначала укажи ссылку на профиль Steam."
-                        },
-                        onOpenSteamKey = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://steamcommunity.com/dev/apikey"))) },
-                        onExport = { exportBackup.launch("SAVEPOINT-backup-${LocalDate.now()}.json") },
-                        onImportBackup = { importBackup.launch(arrayOf("application/json", "text/*")) },
-                        gamesCount = games.size
-                    )
-                    else -> HomeScreen(games, yearGames, totalHours, done, { selected = it }, { addingGame = true },
-                        { tab = "Игры" }, { tab = "Статистика" }, { tab = "Каталог" }, { tab = "Желаемое" })
+                                    val exists = db.games().findExternal(game.externalId)
+                                    if (exists == null) db.games().insert(game)
+                                    if (exists == null) "Добавлено в библиотеку" else "Эта игра уже есть в библиотеке"
+                                }.onSuccess { notice = it }.onFailure { notice = it.message ?: "Ошибка добавления" }
+                            } })
+                        "Персонажи" -> CharacterScreen(characters, onAdd = { editingCharacter = null; addingCharacter = true },
+                            onEdit = { editingCharacter = it; addingCharacter = true },
+                            onDelete = { scope.launch { db.characters().delete(it.id) } })
+                        "Статистика" -> StatisticsScreen(games, sessions, year, onShare = { shareWrapped(context, games, sessions, year) })
+                        "Настройки" -> SettingsScreen(
+                            rawgKey, { rawgKey = it; prefs.edit().putString("rawg_key", it).apply() },
+                            steamKey, { steamKey = it; prefs.edit().putString("steam_key", it).apply() },
+                            steamProfile, { steamProfile = it; prefs.edit().putString("steam_profile", it).apply() },
+                            importing, notice,
+                            onImport = {
+                                scope.launch {
+                                    importing = true; notice = ""
+                                    try {
+                                        val imported = GameServices.importSteam(steamProfile, steamKey)
+                                        var added = 0; var updated = 0
+                                        imported.forEach { incoming ->
+                                            val existing = db.games().findExternal(incoming.externalId)
+                                            if (existing == null) { db.games().insert(incoming); added++ }
+                                            else { db.games().update(existing.copy(hours = incoming.hours,
+                                                coverUrl = existing.coverUrl.ifBlank { incoming.coverUrl },
+                                                title = existing.title.ifBlank { incoming.title })); updated++ }
+                                        }
+                                        notice = "Steam синхронизирован: добавлено $added, обновлено $updated. Статусы и оценки сохранены."
+                                    } catch (e: Exception) { notice = e.message ?: "Ошибка синхронизации Steam" }
+                                    finally { importing = false }
+                                }
+                            },
+                            onOpenSteam = {
+                                val url = normalizeSteamUrl(steamProfile)
+                                if (url != null) runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                                else notice = "Сначала укажи ссылку на профиль Steam."
+                            },
+                            onOpenSteamKey = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://steamcommunity.com/dev/apikey"))) },
+                            onExport = { exportBackup.launch("SAVEPOINT-backup-${LocalDate.now()}.json") },
+                            onImportBackup = { importBackup.launch(arrayOf("application/json", "text/*")) },
+                            gamesCount = games.size
+                        )
+                        else -> HomeScreen(games, yearGames, totalHours, done, { selected = it }, { addingGame = true },
+                            { tab = "Игры" }, { tab = "Статистика" }, { tab = "Каталог" }, { tab = "Желаемое" })
+                    }
                 }
-            }
-            NavigationBar(containerColor = Color(0xF0140D24), tonalElevation = 0.dp) {
-                val items = listOf("Главная" to Icons.Default.Home, "Игры" to Icons.Default.SportsEsports,
-                    "Каталог" to Icons.Default.Search, "Персонажи" to Icons.Default.Favorite, "Статистика" to Icons.Default.BarChart)
-                items.forEach { (label, icon) ->
-                    NavigationBarItem(selected = tab == label, onClick = { tab = label },
-                        icon = { Icon(icon, null) }, label = { Text(label, fontSize = 9.sp, maxLines = 1) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = White, selectedTextColor = Lilac,
-                            indicatorColor = Violet.copy(alpha = .35f),
-                            unselectedIconColor = Subtle, unselectedTextColor = Subtle
-                        ))
+                val navItems = listOf(
+                    Triple("Главная", Icons.Default.Home, "Главная"),
+                    Triple("Игры", Icons.Default.SportsEsports, "Игры"),
+                    Triple("Каталог", Icons.Default.Search, "Каталог"),
+                    Triple("Персонажи", Icons.Default.Favorite, "Персонажи"),
+                    Triple("Статистика", Icons.Default.BarChart, "Статистика")
+                )
+                Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp),
+                    shape = RoundedCornerShape(25.dp), color = Color(0xE8171028),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = .09f)), shadowElevation = 18.dp) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                        navItems.forEach { (label, icon, destination) ->
+                            val active = tab == destination
+                            Surface(onClick = { tab = destination }, shape = RoundedCornerShape(18.dp),
+                                color = if (active) Color(0xFF65329A).copy(alpha = .72f) else Color.Transparent) {
+                                Column(Modifier.widthIn(min = 55.dp).padding(horizontal = 10.dp, vertical = 7.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Icon(icon, null, tint = if (active) White else Subtle, modifier = Modifier.size(21.dp))
+                                    Text(label, color = if (active) Lilac else Subtle, fontSize = 9.sp,
+                                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
-    }
 
     if (addingGame) GameEditorDialog(null, onDismiss = { addingGame = false }) { game ->
         scope.launch { db.games().insert(game) }; addingGame = false
@@ -357,114 +371,177 @@ private fun shareWrapped(context: Context, games: List<Game>, sessions: List<Gam
 private fun HomeScreen(games: List<Game>, yearGames: List<Game>, hours: Int, done: Int,
                        onOpen: (Game) -> Unit, onAdd: () -> Unit, onLibrary: () -> Unit,
                        onStats: () -> Unit, onCatalog: () -> Unit, onWishlist: () -> Unit) {
-    val recent = games.take(5)
+    val recent = games.take(6)
+    val featured = games.firstOrNull { it.status == "Играю" } ?: games.firstOrNull()
     val currentYear = LocalDate.now().year
     val months = (1..12).map { m -> games.count { it.completedAt.startsWith("%04d-%02d".format(currentYear, m)) } }
     val maxMonth = (months.maxOrNull() ?: 0).coerceAtLeast(1)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 7.dp),
-        verticalArrangement = Arrangement.spacedBy(17.dp)) {
-        GlassPanel(Modifier.fillMaxWidth()) {
-            Row(Modifier.fillMaxWidth().padding(19.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(62.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Color(0xFFD7A5FF), Color(0xFF7135C7)))),
-                    contentAlignment = Alignment.Center) { Icon(Icons.Default.SportsEsports, null, tint = White, modifier = Modifier.size(31.dp)) }
-                Spacer(Modifier.width(15.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("Твоя игровая вселенная", color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Text("Каждая игра — часть твоей истории.", color = Subtle, fontSize = 11.sp)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text("ТВОЯ ИГРОВАЯ ВСЕЛЕННАЯ", color = Lilac, fontSize = 10.sp, letterSpacing = 2.8.sp, fontWeight = FontWeight.Bold)
+            Text("Каждая игра\nоставляет след.", color = White, fontSize = 34.sp, lineHeight = 38.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Собирай впечатления. Возвращайся к историям.", color = Subtle, fontSize = 13.sp)
+        }
+        if (featured != null) {
+            Surface(onClick = { onOpen(featured) }, shape = RoundedCornerShape(30.dp), color = Night2,
+                border = BorderStroke(1.dp, Color.White.copy(alpha = .12f)), shadowElevation = 16.dp) {
+                Box(Modifier.fillMaxWidth().height(260.dp)) {
+                    if (featured.coverUrl.isNotBlank()) AsyncImage(featured.coverUrl, featured.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x11000000), Color(0x66100819), Color(0xF00D0817)))))
+                    Column(Modifier.align(Alignment.BottomStart).padding(20.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Surface(color = Violet.copy(alpha = .9f), shape = RoundedCornerShape(50.dp)) {
+                            Text(if (featured.status == "Играю") "ПРОДОЛЖИТЬ ИСТОРИЮ" else featured.status.uppercase(),
+                                color = White, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp,
+                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp))
+                        }
+                        Text(featured.title, color = White, fontSize = 25.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2)
+                        Text("${featured.platforms.ifBlank { "ТВОЯ КОЛЛЕКЦИЯ" }} · ${featured.hours + featured.playtimeMinutes / 60} ЧАСОВ",
+                            color = Color(0xFFE5D9F0), fontSize = 10.sp, letterSpacing = 1.1.sp)
+                    }
+                    Icon(Icons.Default.ArrowForward, null, tint = White, modifier = Modifier.align(Alignment.TopEnd).padding(18.dp).size(23.dp))
                 }
-                Icon(Icons.Default.AutoAwesome, null, tint = Lilac)
+            }
+        } else {
+            Surface(onClick = onCatalog, shape = RoundedCornerShape(28.dp), color = Color(0xFF28183E),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = .12f))) {
+                Column(Modifier.fillMaxWidth().padding(23.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(Icons.Default.SportsEsports, null, tint = Lilac, modifier = Modifier.size(35.dp))
+                    Text("Твоя следующая большая история ждёт.", color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                    Text("Открой каталог и добавь первую игру в свою вселенную.", color = Subtle, fontSize = 12.sp)
+                    Text("ОТКРЫТЬ КАТАЛОГ  →", color = Lilac, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            StatTile("ИГР В БИБЛИОТЕКЕ", games.size.toString(), Icons.Default.SportsEsports, Modifier.weight(1f))
-            StatTile("ПРОЙДЕНО", done.toString(), Icons.Default.CheckCircle, Modifier.weight(1f))
-            StatTile("ЧАСОВ", hours.toString(), Icons.Default.Schedule, Modifier.weight(1f))
+            EditorialStat("ИГРЫ", games.size.toString(), Icons.Default.SportsEsports, Modifier.weight(1f))
+            EditorialStat("ПРОЙДЕНО", done.toString(), Icons.Default.CheckCircle, Modifier.weight(1f))
+            EditorialStat("ЧАСЫ", hours.toString(), Icons.Default.Schedule, Modifier.weight(1f))
         }
-        GlassPanel(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                Text("ТВОЯ ИСТОРИЯ · $currentYear", color = Lilac, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                Text("Каждая игра —\nотдельная глава.", color = White, fontSize = 29.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
-                Text("${yearGames.size} игр завершено в этом году", color = Subtle, fontSize = 13.sp)
-                Row(Modifier.fillMaxWidth().height(104.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+        Surface(shape = RoundedCornerShape(28.dp), color = Color(0xC9221638),
+            border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
+            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                Text("SAVEPOINT RECAP · $currentYear", color = Lilac, fontSize = 10.sp, letterSpacing = 2.1.sp, fontWeight = FontWeight.Bold)
+                Text("Твой год.\nТвои правила.", color = White, fontSize = 28.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold)
+                Text("${yearGames.size} игр завершено за этот год", color = Subtle, fontSize = 12.sp)
+                Row(Modifier.fillMaxWidth().height(85.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.Bottom) {
                     months.forEach { count ->
-                        val height = if (count == 0) 5.dp else (14f + 82f * count / maxMonth).dp
-                        Box(Modifier.weight(1f).height(height).clip(RoundedCornerShape(topStart = 7.dp, topEnd = 7.dp))
-                            .background(Brush.verticalGradient(listOf(Color(0xFFD49AFF), Color(0xFF7435C4), Color(0x66552A91)))))
+                        Box(Modifier.weight(1f).height(if (count == 0) 4.dp else (12f + 70f * count / maxMonth).dp)
+                            .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
+                            .background(Brush.verticalGradient(listOf(Color(0xFFE3B7FF), Color(0xFF8138D2), Color(0x334D247F)))))
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("ЯНВ", color = Subtle, fontSize = 9.sp); Text("ИЮН", color = Subtle, fontSize = 9.sp); Text("ДЕК", color = Subtle, fontSize = 9.sp)
                 }
-                TextButton(onClick = onStats) { Text("Открыть годовой отчёт  →", color = Lilac, fontWeight = FontWeight.Bold) }
-            }
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Быстрый доступ", color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                QuickTile("Мои игры", Icons.Default.SportsEsports, onLibrary, Modifier.weight(1f))
-                QuickTile("Каталог", Icons.Default.Search, onCatalog, Modifier.weight(1f))
-                QuickTile("Желаемое", Icons.Default.Favorite, onWishlist, Modifier.weight(1f))
-                QuickTile("Отчёт", Icons.Default.BarChart, onStats, Modifier.weight(1f))
+                TextButton(onClick = onStats, contentPadding = PaddingValues(0.dp)) {
+                    Text("ОТКРЫТЬ ГОДОВОЙ ОТЧЁТ  →", color = Lilac, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Недавно в библиотеке", color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("ТВОЯ КОЛЛЕКЦИЯ", color = White, fontSize = 16.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = onLibrary, contentPadding = PaddingValues(0.dp)) { Text("ВСЕ ИГРЫ →", color = Lilac, fontSize = 10.sp) }
+            TextButton(onClick = onLibrary) { Text("ВСЕ ИГРЫ  →", color = Lilac, fontSize = 10.sp) }
         }
-        if (recent.isEmpty()) EmptyPanel("Твоя история начинается здесь", "Найди игру в каталоге или добавь её вручную.", "Добавить игру", onAdd)
-        else recent.forEach { GameListCard(it, onClick = { onOpen(it) }) }
+        if (recent.isEmpty()) EmptyPanel("Здесь начнётся твоя история", "Добавь игру из каталога или создай запись вручную.", "Открыть каталог", onCatalog)
+        else LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 6.dp)) {
+            items(recent, key = { it.id }) { game -> MiniGameCard(game) { onOpen(game) } }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            QuickTile("Каталог", Icons.Default.Search, onCatalog, Modifier.weight(1f))
+            QuickTile("Желаемое", Icons.Default.Favorite, onWishlist, Modifier.weight(1f))
+            QuickTile("Добавить", Icons.Default.Add, onAdd, Modifier.weight(1f))
+        }
         Spacer(Modifier.height(8.dp))
     }
 }
 
+@Composable
+private fun EditorialStat(label: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier) {
+    Surface(modifier, shape = RoundedCornerShape(22.dp), color = Color(0xB925183C),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
+        Column(Modifier.padding(vertical = 14.dp, horizontal = 11.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(icon, null, tint = Lilac, modifier = Modifier.size(19.dp))
+            Text(value, color = White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+            Text(label, color = Subtle, fontSize = 8.sp, letterSpacing = .7.sp, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun MiniGameCard(game: Game, onClick: () -> Unit) {
+    Surface(onClick = onClick, shape = RoundedCornerShape(19.dp), color = Color(0xFF241735),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
+        Column(Modifier.width(132.dp)) {
+            Box(Modifier.fillMaxWidth().height(155.dp).background(Color(0xFF39254F))) {
+                if (game.coverUrl.isNotBlank()) AsyncImage(game.coverUrl, game.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                else Icon(Icons.Default.SportsEsports, null, tint = Lilac, modifier = Modifier.align(Alignment.Center).size(34.dp))
+                Box(Modifier.fillMaxWidth().height(55.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE810091E)))))
+                if (game.isFavorite) Icon(Icons.Default.Favorite, null, tint = Color(0xFFFF8DB9), modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(17.dp))
+            }
+            Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(game.title, color = White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(game.status, color = Lilac, fontSize = 9.sp, maxLines = 1)
+            }
+        }
+    }
+}
 @Composable
 private fun LibraryScreen(games: List<Game>, title: String, onAdd: () -> Unit, onOpen: (Game) -> Unit) {
     var filter by remember(title) { mutableStateOf("Все") }
     var query by remember(title) { mutableStateOf("") }
     var sort by remember(title) { mutableStateOf("Недавние") }
     val filtered = games.filter { (filter == "Все" || it.status == filter) && (query.isBlank() || it.title.contains(query, true)) }
-        .let { list -> if (sort == "По оценке") list.sortedByDescending { it.rating } else if (sort == "По времени") list.sortedByDescending { it.hours * 60 + it.playtimeMinutes } else list }
-    Column(Modifier.fillMaxSize().padding(horizontal = 17.dp)) {
-        Row(Modifier.padding(top = 8.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(title, color = White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-                Text("${games.size} игр в коллекции", color = Subtle, fontSize = 11.sp)
+        .let { list -> when (sort) { "По оценке" -> list.sortedByDescending { it.rating }; "По времени" -> list.sortedByDescending { it.hours * 60 + it.playtimeMinutes }; else -> list } }
+    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
+        Row(Modifier.padding(top = 10.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("ТВОЯ КОЛЛЕКЦИЯ", color = Lilac, fontSize = 9.sp, letterSpacing = 2.5.sp, fontWeight = FontWeight.Bold)
+                Text(title, color = White, fontSize = 29.sp, fontWeight = FontWeight.ExtraBold)
+                Text("${games.size} историй в библиотеке", color = Subtle, fontSize = 12.sp)
             }
-            IconButton(onClick = onAdd) { Icon(Icons.Default.Add, null, tint = Lilac, modifier = Modifier.size(29.dp)) }
+            Surface(onClick = onAdd, shape = CircleShape, color = Violet) {
+                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { Icon(Icons.Default.Add, null, tint = White, modifier = Modifier.size(25.dp)) }
+            }
         }
-        OutlinedTextField(query, { query = it }, modifier = Modifier.fillMaxWidth(), singleLine = true,
-            placeholder = { Text("Найти игру в библиотеке…", color = Subtle) },
-            leadingIcon = { Icon(Icons.Default.Search, null, tint = Lilac) }, shape = RoundedCornerShape(17.dp),
-            colors = fieldColors())
-        Spacer(Modifier.height(9.dp))
+        Surface(shape = RoundedCornerShape(18.dp), color = Color(0xA51E142F), border = BorderStroke(1.dp, Color.White.copy(alpha = .12f))) {
+            OutlinedTextField(query, { query = it }, modifier = Modifier.fillMaxWidth(), singleLine = true,
+                placeholder = { Text("Найти игру…", color = Subtle) }, leadingIcon = { Icon(Icons.Default.Search, null, tint = Lilac) },
+                shape = RoundedCornerShape(18.dp), colors = fieldColors())
+        }
+        Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             listOf("Все", "Играю", "Пройдена", "Брошена", "Хочу пройти").forEach { label ->
-                FilterChip(selected = filter == label, onClick = { filter = label }, label = { Text(label, fontSize = 11.sp) },
-                    shape = RoundedCornerShape(13.dp), colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Violet, selectedLabelColor = White))
+                val active = filter == label
+                Surface(onClick = { filter = label }, shape = RoundedCornerShape(50.dp),
+                    color = if (active) Violet else Color(0x552B2040),
+                    border = BorderStroke(1.dp, if (active) Lilac.copy(alpha = .5f) else Color.White.copy(alpha = .1f))) {
+                    Text(label, color = if (active) White else Subtle, fontSize = 10.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp))
+                }
             }
         }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("${filtered.size} результатов", color = Subtle, fontSize = 10.sp)
+        Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("${filtered.size} ИГР", color = Subtle, fontSize = 9.sp, letterSpacing = 1.4.sp)
             Spacer(Modifier.weight(1f))
             TextButton(onClick = { sort = when (sort) { "Недавние" -> "По оценке"; "По оценке" -> "По времени"; else -> "Недавние" } }) {
-                Icon(Icons.Default.Sort, null, tint = Lilac, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(4.dp))
-                Text(sort, color = Lilac, fontSize = 10.sp)
+                Icon(Icons.Default.Sort, null, tint = Lilac, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(5.dp)); Text(sort, color = Lilac, fontSize = 10.sp)
             }
         }
         if (filtered.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                EmptyPanel(if (games.isEmpty()) "Библиотека пока пуста" else "Ничего не найдено",
-                    "Добавь игру вручную или найди её в онлайн-каталоге.", "Добавить игру", onAdd)
+                EmptyPanel(if (games.isEmpty()) "Твоя библиотека ждёт первую игру" else "Ничего не найдено",
+                    "Открой каталог, найди игру и добавь её в свою коллекцию.", "Добавить игру", onAdd)
             }
         } else LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(11.dp), horizontalArrangement = Arrangement.spacedBy(11.dp),
-            contentPadding = PaddingValues(top = 5.dp, bottom = 18.dp)) {
+            verticalArrangement = Arrangement.spacedBy(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(top = 3.dp, bottom = 18.dp)) {
             items(filtered, key = { it.id }) { game -> GamePosterCard(game) { onOpen(game) } }
         }
     }
 }
-
 @Composable
 private fun GamePosterCard(game: Game, onClick: () -> Unit) {
     Surface(onClick = onClick, shape = RoundedCornerShape(19.dp), color = SurfaceGlass,
@@ -518,74 +595,84 @@ private fun GameListCard(game: Game, onClick: () -> Unit) {
 @Composable
 private fun CatalogScreen(query: String, onQuery: (String) -> Unit, results: List<CatalogGame>, busy: Boolean,
                           notice: String, search: () -> Unit, add: (CatalogGame) -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 17.dp)) {
-        Text("Открой следующую историю", color = White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 8.dp))
-        Text("Поиск по Steam Store или расширенному каталогу RAWG", color = Subtle, fontSize = 11.sp)
-        Spacer(Modifier.height(14.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
+        Column(Modifier.padding(top = 9.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text("DISCOVER SOMETHING NEW", color = Lilac, fontSize = 9.sp, letterSpacing = 2.2.sp, fontWeight = FontWeight.Bold)
+            Text("Найди свою\nследующую игру.", color = White, fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Миллионы игр из Steam Store и RAWG.", color = Subtle, fontSize = 12.sp)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             OutlinedTextField(query, onQuery, modifier = Modifier.weight(1f), singleLine = true,
                 placeholder = { Text("Название игры…", color = Subtle) }, leadingIcon = { Icon(Icons.Default.Search, null, tint = Lilac) },
-                shape = RoundedCornerShape(17.dp), colors = fieldColors())
-            Button(onClick = search, enabled = !busy && query.isNotBlank(), shape = RoundedCornerShape(15.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Violet), modifier = Modifier.height(55.dp)) {
-                Icon(Icons.Default.Search, null)
+                shape = RoundedCornerShape(18.dp), colors = fieldColors())
+            Surface(onClick = search, shape = RoundedCornerShape(17.dp), color = Violet) {
+                Box(Modifier.size(54.dp), contentAlignment = Alignment.Center) {
+                    if (busy) CircularProgressIndicator(Modifier.size(21.dp), color = White, strokeWidth = 2.dp)
+                    else Icon(Icons.Default.Search, null, tint = White, modifier = Modifier.size(23.dp))
+                }
             }
         }
         if (notice.isNotBlank()) Text(notice, color = Lilac, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp))
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp), color = Lilac, trackColor = Color.White.copy(alpha = .08f))
         if (results.isEmpty() && !busy) {
             Spacer(Modifier.height(18.dp))
-            EmptyPanel("Библиотека игр начинается здесь", "Ищи игру по названию. Добавляй её в коллекцию вместе с обложкой и метаданными.", "Найти игры", search)
-        } else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            EmptyPanel("Мир игр огромен", "Введи название и найди игру, которую захочется сохранить в своей истории.", "Искать игры", search)
+        } else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = 14.dp, bottom = 15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             items(results, key = { it.source + it.id }) { item ->
-                Surface(shape = RoundedCornerShape(17.dp), color = SurfaceGlass, border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
+                Surface(shape = RoundedCornerShape(21.dp), color = Color(0xC9231738),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
                     Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        AsyncImage(item.cover, item.title, Modifier.size(86.dp, 68.dp).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
-                        Spacer(Modifier.width(11.dp))
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        AsyncImage(item.cover, item.title, Modifier.size(91.dp, 72.dp).clip(RoundedCornerShape(13.dp)), contentScale = ContentScale.Crop)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(item.title, color = White, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(listOf(item.released.take(4), item.genres, item.platforms).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { "Steam Store" },
+                            Text(listOf(item.released.take(4), item.genres, item.platforms).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { "STEAM STORE" },
                                 color = Subtle, fontSize = 9.sp, maxLines = 2)
                         }
-                        IconButton(onClick = { add(item) }) { Icon(Icons.Default.AddCircle, null, tint = Lilac, modifier = Modifier.size(27.dp)) }
+                        Surface(onClick = { add(item) }, shape = CircleShape, color = Color(0xFF8F4BD2)) {
+                            Box(Modifier.size(37.dp), contentAlignment = Alignment.Center) { Icon(Icons.Default.Add, null, tint = White) }
+                        }
                     }
                 }
             }
         }
     }
 }
-
 @Composable
 private fun CharacterScreen(characters: List<FavoriteCharacter>, onAdd: () -> Unit,
                             onEdit: (FavoriteCharacter) -> Unit, onDelete: (FavoriteCharacter) -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 17.dp)) {
-        Row(Modifier.padding(top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Любимые персонажи", color = White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Герои, которых не забыть · ${characters.size}", color = Subtle, fontSize = 11.sp)
+    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
+        Row(Modifier.padding(top = 10.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("THE ONES YOU REMEMBER", color = Lilac, fontSize = 9.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                Text("Любимые герои", color = White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+                Text("${characters.size} персонажей в коллекции", color = Subtle, fontSize = 12.sp)
             }
-            IconButton(onClick = onAdd) { Icon(Icons.Default.Add, null, tint = Lilac, modifier = Modifier.size(28.dp)) }
+            Surface(onClick = onAdd, shape = CircleShape, color = Violet) {
+                Box(Modifier.size(46.dp), contentAlignment = Alignment.Center) { Icon(Icons.Default.Add, null, tint = White) }
+            }
         }
-        if (characters.isEmpty()) EmptyPanel("Здесь будут твои герои", "Собирай персонажей из любимых игр, добавляй арты и личные заметки.", "Добавить персонажа", onAdd)
+        if (characters.isEmpty()) EmptyPanel("Герои, которых не забыть", "Собирай персонажей из любимых игр, добавляй арты и личные заметки.", "Добавить персонажа", onAdd)
         else LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(11.dp), horizontalArrangement = Arrangement.spacedBy(11.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(bottom = 18.dp)) {
             items(characters, key = { it.id }) { c ->
-                Surface(shape = RoundedCornerShape(18.dp), color = SurfaceGlass, border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
+                Surface(shape = RoundedCornerShape(22.dp), color = Color(0xC9231738),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
                     Column {
-                        Box(Modifier.fillMaxWidth().height(174.dp).background(Color(0xFF33234B))) {
+                        Box(Modifier.fillMaxWidth().height(190.dp).background(Color(0xFF30203F))) {
                             if (c.imageUrl.isNotBlank()) AsyncImage(c.imageUrl, c.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                            else Icon(Icons.Default.Person, null, tint = Lilac, modifier = Modifier.align(Alignment.Center).size(58.dp))
+                            else Icon(Icons.Default.Person, null, tint = Lilac, modifier = Modifier.align(Alignment.Center).size(55.dp))
+                            Box(Modifier.fillMaxWidth().height(70.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xEE160D24)))))
+                            IconButton(onClick = { onDelete(c) }, modifier = Modifier.align(Alignment.TopEnd)) {
+                                Icon(Icons.Default.DeleteOutline, null, tint = White)
+                            }
                         }
-                        Column(Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(c.name, color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(c.gameTitle.ifBlank { "Игра не указана" }, color = Lilac, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             if (c.note.isNotBlank()) Text(c.note, color = Subtle, fontSize = 9.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Row {
-                                TextButton(onClick = { onEdit(c) }, contentPadding = PaddingValues(0.dp)) { Text("Изменить", color = Lilac, fontSize = 10.sp) }
-                                Spacer(Modifier.weight(1f))
-                                IconButton(onClick = { onDelete(c) }, modifier = Modifier.size(30.dp)) { Icon(Icons.Default.DeleteOutline, null, tint = Subtle, modifier = Modifier.size(17.dp)) }
-                            }
+                            TextButton(onClick = { onEdit(c) }, contentPadding = PaddingValues(0.dp)) { Text("ИЗМЕНИТЬ", color = Lilac, fontSize = 9.sp) }
                         }
                     }
                 }
@@ -593,7 +680,6 @@ private fun CharacterScreen(characters: List<FavoriteCharacter>, onAdd: () -> Un
         }
     }
 }
-
 @Composable
 private fun StatisticsScreen(games: List<Game>, sessions: List<GameSession>, year: Int, onShare: () -> Unit) {
     var period by remember { mutableStateOf("Год") }
@@ -605,41 +691,45 @@ private fun StatisticsScreen(games: List<Game>, sessions: List<GameSession>, yea
     val top = scoped.filter { it.rating > 0 }.sortedByDescending { it.rating }.take(5)
     val monthCounts = (1..12).map { m -> games.count { it.completedAt.startsWith("%04d-%02d".format(year, m)) } }
     val maxMonth = (monthCounts.maxOrNull() ?: 0).coerceAtLeast(1)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 17.dp, vertical = 9.dp),
-        verticalArrangement = Arrangement.spacedBy(15.dp)) {
-        Text("Твой год в играх", color = White, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
-        Text("SAVEPOINT WRAPPED · $year", color = Lilac, fontSize = 10.sp, letterSpacing = 2.5.sp)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 9.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text("YOUR YEAR IN GAMES", color = Lilac, fontSize = 9.sp, letterSpacing = 2.6.sp, fontWeight = FontWeight.Bold)
+        Text("Твой год.\nТвоя история.", color = White, fontSize = 32.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             listOf("Месяц", "Год", "Всё время").forEach { item ->
-                FilterChip(selected = period == item, onClick = { period = item }, label = { Text(item, fontSize = 11.sp) },
-                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Violet, selectedLabelColor = White))
+                val active = period == item
+                Surface(onClick = { period = item }, shape = RoundedCornerShape(50.dp),
+                    color = if (active) Violet else Color(0x552B2040), border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
+                    Text(item, color = if (active) White else Subtle, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp))
+                }
             }
         }
-        GlassPanel(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Text(if (period == "Всё время") "ВСЯ ТВОЯ ИСТОРИЯ" else "ТВОЙ ИГРОВОЙ $period".uppercase(), color = Subtle, fontSize = 10.sp, letterSpacing = 2.sp)
-                Text("${scoped.size}", color = White, fontSize = 68.sp, fontWeight = FontWeight.Black, lineHeight = 72.sp)
-                Text("игр в твоей истории", color = Subtle, fontSize = 13.sp)
+        Surface(shape = RoundedCornerShape(30.dp), color = Color(0xD426193E),
+            border = BorderStroke(1.dp, Color.White.copy(alpha = .13f))) {
+            Column(Modifier.fillMaxWidth().padding(21.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                Text("SAVEPOINT RECAP · $year", color = Lilac, fontSize = 9.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                Text(scoped.size.toString(), color = White, fontSize = 76.sp, lineHeight = 78.sp, fontWeight = FontWeight.Black)
+                Text("ИГР В ТВОЕЙ ИСТОРИИ", color = Subtle, fontSize = 10.sp, letterSpacing = 1.5.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    StatTile("ЧАСОВ", totalHours.toString(), Icons.Default.Schedule, Modifier.weight(1f))
-                    StatTile("СРЕДНЯЯ ОЦЕНКА", "%.1f".format(average), Icons.Default.Star, Modifier.weight(1f))
+                    EditorialStat("ЧАСОВ", totalHours.toString(), Icons.Default.Schedule, Modifier.weight(1f))
+                    EditorialStat("СРЕДНЯЯ ОЦЕНКА", "%.1f".format(average), Icons.Default.Star, Modifier.weight(1f))
                 }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            StatTile("ВСЕГО ИГР", games.size.toString(), Icons.Default.SportsEsports, Modifier.weight(1f))
-            StatTile("ПРОЙДЕНО", games.count { it.status == "Пройдена" }.toString(), Icons.Default.EmojiEvents, Modifier.weight(1f))
-            StatTile("СЕССИЙ", sessions.size.toString(), Icons.Default.History, Modifier.weight(1f))
+            EditorialStat("ВСЕГО ИГР", games.size.toString(), Icons.Default.SportsEsports, Modifier.weight(1f))
+            EditorialStat("ПРОЙДЕНО", games.count { it.status == "Пройдена" }.toString(), Icons.Default.EmojiEvents, Modifier.weight(1f))
+            EditorialStat("СЕССИЙ", sessions.size.toString(), Icons.Default.History, Modifier.weight(1f))
         }
-        GlassPanel(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Surface(shape = RoundedCornerShape(26.dp), color = Color(0xB9231738), border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Игровая активность", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Text("Завершённые игры по месяцам", color = Subtle, fontSize = 10.sp)
-                Row(Modifier.fillMaxWidth().height(122.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+                Text("Завершённые игры по месяцам", color = Subtle, fontSize = 11.sp)
+                Row(Modifier.fillMaxWidth().height(120.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
                     monthCounts.forEach { count ->
-                        val height = if (count == 0) 5.dp else (12f + 100f * count / maxMonth).dp
-                        Box(Modifier.weight(1f).height(height).clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
-                            .background(Brush.verticalGradient(listOf(Color(0xFFD7A1FF), Color(0xFF7135BB)))))
+                        Box(Modifier.weight(1f).height(if (count == 0) 4.dp else (12f + 98f * count / maxMonth).dp)
+                            .clip(RoundedCornerShape(topStart = 7.dp, topEnd = 7.dp))
+                            .background(Brush.verticalGradient(listOf(Color(0xFFE3B7FF), Color(0xFF8138D2)))))
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -647,14 +737,14 @@ private fun StatisticsScreen(games: List<Game>, sessions: List<GameSession>, yea
                 }
             }
         }
-        GlassPanel(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                Text("Топ твоих игр", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Surface(shape = RoundedCornerShape(26.dp), color = Color(0xB9231738), border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Твои лучшие игры", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 if (top.isEmpty()) Text("Добавляй оценки — здесь появится твой личный рейтинг.", color = Subtle, fontSize = 11.sp)
                 top.forEachIndexed { i, g ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("${i + 1}", color = Lilac, fontSize = 15.sp, fontWeight = FontWeight.Black)
-                        AsyncImage(g.coverUrl, g.title, Modifier.size(42.dp, 49.dp).clip(RoundedCornerShape(7.dp)), contentScale = ContentScale.Crop)
+                        Text("%02d".format(i + 1), color = Lilac, fontSize = 13.sp, fontWeight = FontWeight.Black)
+                        AsyncImage(g.coverUrl, g.title, Modifier.size(45.dp, 52.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop)
                         Column(Modifier.weight(1f)) {
                             Text(g.title, color = White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                             Text("${g.hours + g.playtimeMinutes / 60} ч · ${g.status}", color = Subtle, fontSize = 9.sp)
@@ -664,85 +754,97 @@ private fun StatisticsScreen(games: List<Game>, sessions: List<GameSession>, yea
                 }
             }
         }
-        Button(onClick = onShare, modifier = Modifier.fillMaxWidth().height(53.dp), shape = RoundedCornerShape(16.dp),
+        Button(onClick = onShare, modifier = Modifier.fillMaxWidth().height(55.dp), shape = RoundedCornerShape(17.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Violet)) {
             Icon(Icons.Default.Share, null); Spacer(Modifier.width(8.dp)); Text("Поделиться игровым годом", fontWeight = FontWeight.Bold)
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
     }
 }
-
 @Composable
 private fun SettingsScreen(rawg: String, onRawg: (String) -> Unit, steam: String, onSteam: (String) -> Unit,
                            profile: String, onProfile: (String) -> Unit, importing: Boolean, notice: String,
                            onImport: () -> Unit, onOpenSteam: () -> Unit, onExport: () -> Unit,
                            onImportBackup: () -> Unit, onOpenSteamKey: () -> Unit, gamesCount: Int) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(17.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-        Text("Настройки", color = White, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
-        Text("Аккаунты, каталог и сохранность данных", color = Subtle, fontSize = 11.sp)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(15.dp)) {
+        Text("YOUR SPACE", color = Lilac, fontSize = 9.sp, letterSpacing = 2.5.sp, fontWeight = FontWeight.Bold)
+        Text("Настройки", color = White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+        Text("Аккаунты, источники данных и безопасность коллекции.", color = Subtle, fontSize = 12.sp)
         GlassPanel(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.SportsEsports, null, tint = Lilac); Spacer(Modifier.width(9.dp))
-                    Text("Подключение Steam", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Icon(Icons.Default.SportsEsports, null, tint = Lilac, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Steam", color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text("Синхронизация игровой библиотеки", color = Subtle, fontSize = 10.sp)
+                    }
+                    Surface(color = Color(0xFF3A2853), shape = RoundedCornerShape(50.dp)) {
+                        Text("API", color = Lilac, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                    }
                 }
-                Text("Укажи ссылку на профиль или vanity-имя. Для импорта библиотеки Steam требуется Web API key и открытый список игр.", color = Subtle, fontSize = 11.sp, lineHeight = 16.sp)
                 OutlinedTextField(profile, onProfile, modifier = Modifier.fillMaxWidth(), singleLine = true,
                     label = { Text("Ссылка или имя профиля Steam") }, placeholder = { Text("steamcommunity.com/id/...") }, colors = fieldColors())
                 OutlinedTextField(steam, onSteam, modifier = Modifier.fillMaxWidth(), singleLine = true,
                     label = { Text("Steam Web API key") }, colors = fieldColors())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = onOpenSteam, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp)) {
+                    OutlinedButton(onClick = onOpenSteam, modifier = Modifier.weight(1f).height(49.dp), shape = RoundedCornerShape(14.dp)) {
                         Icon(Icons.Default.OpenInNew, null); Spacer(Modifier.width(5.dp)); Text("Профиль")
                     }
                     Button(onClick = onImport, enabled = !importing && steam.isNotBlank() && profile.isNotBlank(),
-                        modifier = Modifier.weight(1.3f), shape = RoundedCornerShape(13.dp), colors = ButtonDefaults.buttonColors(containerColor = Violet)) {
-                        if (importing) CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp, color = White)
+                        modifier = Modifier.weight(1.35f).height(49.dp), shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Violet)) {
+                        if (importing) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = White)
                         else Icon(Icons.Default.Sync, null)
-                        Spacer(Modifier.width(6.dp)); Text(if (importing) "Синхронизация" else "Синхронизировать")
+                        Spacer(Modifier.width(6.dp)); Text(if (importing) "Синхронизация" else "Синхронизировать", fontSize = 11.sp)
                     }
                 }
-                Text("SAVEPOINT не запрашивает пароль Steam. Вход через Steam OpenID требует серверного callback; сейчас используется безопасная привязка публичного профиля и официальный Web API.", color = Subtle, fontSize = 10.sp, lineHeight = 15.sp)
-                TextButton(onClick = onOpenSteamKey) { Text("Получить Steam Web API key ↗", color = Lilac, fontSize = 10.sp) }
+                Text("Пароль Steam не запрашивается. Импорт использует официальный Web API и публичный список игр.", color = Subtle, fontSize = 10.sp, lineHeight = 15.sp)
+                TextButton(onClick = onOpenSteamKey, contentPadding = PaddingValues(0.dp)) { Text("Получить Steam Web API key  ↗", color = Lilac, fontSize = 10.sp) }
             }
         }
         GlassPanel(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Каталог RAWG", color = White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Text("Расширенные метаданные, жанры и описания. Поиск Steam Store доступен и без ключа.", color = Subtle, fontSize = 11.sp)
-                OutlinedTextField(rawg, onRawg, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("RAWG API key (необязательно)") }, colors = fieldColors())
-                Text("Ключ: rawg.io/apidocs · На экранах с данными RAWG показывается источник.", color = Lilac, fontSize = 10.sp)
-            }
-        }
-        GlassPanel(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Backup, null, tint = Lilac); Spacer(Modifier.width(9.dp))
-                    Text("Резервное копирование", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Icon(Icons.Default.Explore, null, tint = Lilac)
+                    Spacer(Modifier.width(9.dp)); Text("Каталог RAWG", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 }
-                Text("Сохраняет игры, оценки, отзывы, любимых персонажей и журнал игровых сессий в один JSON-файл.", color = Subtle, fontSize = 11.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onExport, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp), colors = ButtonDefaults.buttonColors(containerColor = Violet)) {
-                        Icon(Icons.Default.FileDownload, null); Spacer(Modifier.width(5.dp)); Text("Создать копию")
-                    }
-                    OutlinedButton(onClick = onImportBackup, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp)) {
-                        Icon(Icons.Default.Restore, null); Spacer(Modifier.width(5.dp)); Text("Восстановить")
-                    }
-                }
-                Text("Восстановление заменяет текущую локальную библиотеку данными из выбранной копии.", color = Color(0xFFFFC58A), fontSize = 10.sp)
+                Text("Расширенные описания, жанры и метаданные. Steam Store работает без ключа.", color = Subtle, fontSize = 11.sp)
+                OutlinedTextField(rawg, onRawg, modifier = Modifier.fillMaxWidth(), singleLine = true,
+                    label = { Text("RAWG API key (необязательно)") }, colors = fieldColors())
+                Text("rawg.io/apidocs", color = Lilac, fontSize = 10.sp)
             }
         }
-        if (notice.isNotBlank()) Text(notice, color = Lilac, fontSize = 12.sp)
         GlassPanel(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("SAVEPOINT 1.0.0", color = White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text("$gamesCount игр · Локальная база · Steam · RAWG · Wrapped", color = Subtle, fontSize = 10.sp)
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Backup, null, tint = Lilac)
+                    Spacer(Modifier.width(9.dp)); Text("Резервная копия", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                }
+                Text("Сохраняет игры, оценки, отзывы, персонажей и игровые сессии в один JSON-файл.", color = Subtle, fontSize = 11.sp, lineHeight = 16.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onExport, modifier = Modifier.weight(1f).height(49.dp), shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Violet)) {
+                        Icon(Icons.Default.FileDownload, null); Spacer(Modifier.width(5.dp)); Text("Экспорт", fontSize = 11.sp)
+                    }
+                    OutlinedButton(onClick = onImportBackup, modifier = Modifier.weight(1f).height(49.dp), shape = RoundedCornerShape(14.dp)) {
+                        Icon(Icons.Default.Restore, null); Spacer(Modifier.width(5.dp)); Text("Импорт", fontSize = 11.sp)
+                    }
+                }
+                Text("Восстановление заменяет текущую локальную библиотеку содержимым файла.", color = Color(0xFFFFC58A), fontSize = 10.sp)
+            }
+        }
+        if (notice.isNotBlank()) Text(notice, color = Lilac, fontSize = 11.sp, lineHeight = 16.sp)
+        GlassPanel(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("SAVEPOINT 1.5.0", color = White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text("$gamesCount игр · Android 12+ · Steam · RAWG · Wrapped", color = Subtle, fontSize = 10.sp)
             }
         }
         Spacer(Modifier.height(12.dp))
     }
 }
-
 @Composable
 private fun GameEditorDialog(game: Game?, onDismiss: () -> Unit, onSave: (Game) -> Unit) {
     var title by remember(game?.id) { mutableStateOf(game?.title.orEmpty()) }
@@ -753,29 +855,59 @@ private fun GameEditorDialog(game: Game?, onDismiss: () -> Unit, onSave: (Game) 
     var cover by remember(game?.id) { mutableStateOf(game?.coverUrl.orEmpty()) }
     var platform by remember(game?.id) { mutableStateOf(game?.platforms.orEmpty()) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxWidth(.94f).fillMaxHeight(.9f), shape = RoundedCornerShape(28.dp),
-            color = Color(0xFF241938), border = BorderStroke(1.dp, Color.White.copy(alpha = .16f))) {
+        Surface(Modifier.fillMaxWidth(.94f).fillMaxHeight(.94f), shape = RoundedCornerShape(29.dp),
+            color = Color(0xFF171025), border = BorderStroke(1.dp, Color.White.copy(alpha = .14f)), shadowElevation = 24.dp) {
             Column {
-                Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (game == null) "Добавить игру" else "Редактировать игру", color = White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Row(Modifier.fillMaxWidth().padding(start = 19.dp, end = 12.dp, top = 14.dp, bottom = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(if (game == null) "НОВАЯ ГЛАВА" else "ИЗМЕНИТЬ ЗАПИСЬ", color = Lilac, fontSize = 9.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                        Text(if (game == null) "Добавить игру" else "Твоя игра", color = White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                    }
                     IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, null, tint = Subtle) }
                 }
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(title, { title = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Название игры") }, colors = fieldColors())
-                    OutlinedTextField(cover, { cover = it }, modifier = Modifier.fillMaxWidth(), label = { Text("URL обложки") }, colors = fieldColors())
-                    OutlinedTextField(platform, { platform = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Платформа") }, colors = fieldColors())
-                    Text("Статус", color = White, fontWeight = FontWeight.SemiBold)
-                    FlowRowCompat {
-                        listOf("Играю", "Пройдена", "Брошена", "Хочу пройти").forEach {
-                            FilterChip(selected = status == it, onClick = { status = it }, label = { Text(it, fontSize = 11.sp) })
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                    if (cover.isNotBlank()) {
+                        AsyncImage(cover, title, Modifier.fillMaxWidth().height(145.dp).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Crop)
+                    }
+                    OutlinedTextField(title, { title = it }, modifier = Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text("Название игры") }, colors = fieldColors(), shape = RoundedCornerShape(15.dp))
+                    OutlinedTextField(cover, { cover = it }, modifier = Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text("URL обложки") }, colors = fieldColors(), shape = RoundedCornerShape(15.dp))
+                    OutlinedTextField(platform, { platform = it }, modifier = Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text("Платформа") }, colors = fieldColors(), shape = RoundedCornerShape(15.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("СТАТУС ИГРЫ", color = Lilac, fontSize = 9.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
+                        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            listOf("Играю", "Пройдена", "Брошена", "Хочу пройти").chunked(2).forEach { pair ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    pair.forEach { label ->
+                                        val active = status == label
+                                        Surface(onClick = { status = label }, modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(13.dp), color = if (active) Color(0xFF7135A9) else Color(0xFF241A35),
+                                            border = BorderStroke(1.dp, if (active) Lilac.copy(alpha = .55f) else Color.White.copy(alpha = .1f))) {
+                                            Text(label, color = if (active) White else Subtle, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                                                modifier = Modifier.padding(vertical = 12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
-                    OutlinedTextField(hours, { hours = it.filter(Char::isDigit) }, modifier = Modifier.fillMaxWidth(), label = { Text("Часы") }, colors = fieldColors())
-                    OutlinedTextField(rating, { rating = it.filter { c -> c.isDigit() || c == '.' || c == ',' } }, modifier = Modifier.fillMaxWidth(), label = { Text("Оценка 0–10") }, colors = fieldColors())
-                    OutlinedTextField(review, { review = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Личный отзыв") }, minLines = 3, colors = fieldColors())
+                    Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        OutlinedTextField(hours, { hours = it.filter(Char::isDigit) }, modifier = Modifier.weight(1f),
+                            label = { Text("Часы") }, colors = fieldColors(), shape = RoundedCornerShape(15.dp), singleLine = true)
+                        OutlinedTextField(rating, { rating = it.filter { c -> c.isDigit() || c == '.' || c == ',' } }, modifier = Modifier.weight(1f),
+                            label = { Text("Оценка 0–10") }, colors = fieldColors(), shape = RoundedCornerShape(15.dp), singleLine = true)
+                    }
+                    OutlinedTextField(review, { review = it }, modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Личный отзыв") }, minLines = 4, colors = fieldColors(), shape = RoundedCornerShape(15.dp))
+                    Spacer(Modifier.height(6.dp))
                 }
-                Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f), shape = RoundedCornerShape(13.dp)) { Text("Отмена") }
+                Row(Modifier.fillMaxWidth().padding(15.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f).height(50.dp),
+                        shape = RoundedCornerShape(15.dp)) { Text("Отмена", color = Subtle) }
                     Button(onClick = {
                         val completed = if (status == "Пройдена" && game?.completedAt.isNullOrBlank()) LocalDate.now().toString() else game?.completedAt.orEmpty()
                         onSave((game ?: Game(title = title.trim())).copy(
@@ -785,14 +917,15 @@ private fun GameEditorDialog(game: Game?, onDismiss: () -> Unit, onSave: (Game) 
                             completedAt = completed,
                             startedAt = if (status == "Играю" && game?.startedAt.isNullOrBlank()) LocalDate.now().toString() else game?.startedAt.orEmpty()
                         ))
-                    }, enabled = title.isNotBlank(), modifier = Modifier.weight(1.2f), shape = RoundedCornerShape(13.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Violet)) { Text("Сохранить") }
+                    }, enabled = title.isNotBlank(), modifier = Modifier.weight(1.2f).height(50.dp),
+                        shape = RoundedCornerShape(15.dp), colors = ButtonDefaults.buttonColors(containerColor = Violet)) {
+                        Text("Сохранить", fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }
     }
 }
-
 @Composable
 private fun GameDetailDialog(game: Game, sessions: List<GameSession>, onClose: () -> Unit,
                              onEdit: (Game) -> Unit, onDelete: () -> Unit, onToggleFavorite: () -> Unit,
@@ -800,56 +933,86 @@ private fun GameDetailDialog(game: Game, sessions: List<GameSession>, onClose: (
     var edit by remember(game.id) { mutableStateOf(false) }
     var addSession by remember(game.id) { mutableStateOf(false) }
     val totalMinutes = game.hours * 60 + game.playtimeMinutes
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxWidth(.96f).fillMaxHeight(.94f), shape = RoundedCornerShape(28.dp),
-            color = Color(0xFF211633), border = BorderStroke(1.dp, Color.White.copy(alpha = .16f))) {
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Surface(Modifier.fillMaxWidth().fillMaxHeight(.98f), shape = RoundedCornerShape(30.dp),
+            color = Color(0xFF160E25), border = BorderStroke(1.dp, Color.White.copy(alpha = .14f)), shadowElevation = 24.dp) {
             Column {
-                Box(Modifier.fillMaxWidth().height(220.dp).background(Color(0xFF39264F))) {
+                Box(Modifier.fillMaxWidth().height(315.dp).background(Color(0xFF2C1B43))) {
                     if (game.coverUrl.isNotBlank()) AsyncImage(game.coverUrl, game.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x22000000), Color(0xFF211633)))))
-                    IconButton(onClick = onClose, modifier = Modifier.align(Alignment.TopStart).padding(8.dp)) {
-                        Icon(Icons.Default.ArrowBack, null, tint = White)
+                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x55080012), Color(0x22080012), Color(0xFF160E25)))))
+                    Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Surface(onClick = onClose, shape = CircleShape, color = Color(0x66090016), border = BorderStroke(1.dp, Color.White.copy(alpha = .16f))) {
+                            Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) { Icon(Icons.Default.ArrowBack, null, tint = White) }
+                        }
+                        Surface(onClick = onToggleFavorite, shape = CircleShape, color = Color(0x66090016), border = BorderStroke(1.dp, Color.White.copy(alpha = .16f))) {
+                            Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+                                Icon(if (game.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null,
+                                    tint = if (game.isFavorite) Color(0xFFFF8DB9) else White)
+                            }
+                        }
                     }
-                    IconButton(onClick = onToggleFavorite, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)) {
-                        Icon(if (game.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null,
-                            tint = if (game.isFavorite) Color(0xFFFF83B8) else White)
-                    }
-                    Column(Modifier.align(Alignment.BottomStart).padding(20.dp)) {
-                        Text(game.title, color = White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 27.sp)
-                        Text(listOf(game.releaseDate.take(4), game.genres, game.platforms).filter { it.isNotBlank() }.joinToString(" · "),
-                            color = Color(0xFFE0D2EE), fontSize = 10.sp)
+                    Column(Modifier.align(Alignment.BottomStart).padding(21.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text(game.platforms.ifBlank { "YOUR GAME LIBRARY" }.uppercase(), color = Lilac, fontSize = 9.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                        Text(game.title, color = White, fontSize = 27.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(listOf(game.releaseDate.take(4), game.genres).filter { it.isNotBlank() }.joinToString(" · "),
+                            color = Color(0xFFE0D2EE), fontSize = 11.sp)
                     }
                 }
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 17.dp),
+                    verticalArrangement = Arrangement.spacedBy(17.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         InfoPill(game.status, Icons.Default.Bookmark)
                         InfoPill("${totalMinutes / 60} ч ${totalMinutes % 60} мин", Icons.Default.Schedule)
                         if (game.rating > 0) InfoPill("★ ${"%.1f".format(game.rating)}", Icons.Default.Star)
                     }
-                    if (game.description.isNotBlank()) Text(game.description.take(1200), color = Subtle, fontSize = 12.sp, lineHeight = 18.sp)
+                    if (game.description.isNotBlank()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("ОБ ИГРЕ", color = Lilac, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
+                            Text(game.description.take(1600), color = Subtle, fontSize = 12.sp, lineHeight = 18.sp)
+                        }
+                    }
                     if (game.review.isNotBlank()) {
-                        Text("ТВОЙ ОТЗЫВ", color = Lilac, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                        GlassPanel(Modifier.fillMaxWidth()) { Text(game.review, color = White, fontSize = 12.sp, modifier = Modifier.padding(14.dp)) }
+                        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text("ТВОИ ВПЕЧАТЛЕНИЯ", color = Lilac, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
+                            Surface(shape = RoundedCornerShape(18.dp), color = Color(0xFF251936),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = .08f))) {
+                                Text(game.review, color = White, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(15.dp))
+                            }
+                        }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Игровые сессии", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        TextButton(onClick = { addSession = true }) { Icon(Icons.Default.Add, null, tint = Lilac); Text("Записать", color = Lilac) }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("Игровые сессии", color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text("${sessions.size} записей в дневнике", color = Subtle, fontSize = 10.sp)
+                        }
+                        Button(onClick = { addSession = true }, shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Violet), contentPadding = PaddingValues(horizontal = 13.dp, vertical = 9.dp)) {
+                            Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(5.dp)); Text("Записать", fontSize = 11.sp)
+                        }
                     }
-                    if (sessions.isEmpty()) Text("Пока нет записей. Добавляй сессии — они сохранятся в истории.", color = Subtle, fontSize = 11.sp)
-                    sessions.forEach { session ->
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text("${session.date} · ${session.minutes} мин", color = White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                if (session.note.isNotBlank()) Text(session.note, color = Subtle, fontSize = 10.sp)
+                    if (sessions.isEmpty()) {
+                        Text("Пока нет записей. Добавляй игровые сессии — они сохранятся в истории.", color = Subtle, fontSize = 11.sp, lineHeight = 17.sp)
+                    } else sessions.forEach { session ->
+                        Surface(shape = RoundedCornerShape(15.dp), color = Color(0xFF21162F),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = .07f))) {
+                            Row(Modifier.fillMaxWidth().padding(start = 13.dp, end = 5.dp, top = 8.dp, bottom = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(session.date, color = White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("${session.minutes} минут${if (session.note.isNotBlank()) " · ${session.note}" else ""}", color = Subtle, fontSize = 10.sp)
+                                }
+                                IconButton(onClick = { onDeleteSession(session.id, session.minutes) }) {
+                                    Icon(Icons.Default.DeleteOutline, null, tint = Subtle)
+                                }
                             }
-                            IconButton(onClick = { onDeleteSession(session.id, session.minutes) }) { Icon(Icons.Default.DeleteOutline, null, tint = Subtle) }
                         }
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    TextButton(onClick = onDelete) { Text("Удалить", color = Color(0xFFFF8299)) }
-                    TextButton(onClick = { edit = true }) { Text("Изменить", color = Lilac) }
-                    TextButton(onClick = onClose) { Text("Закрыть", color = Subtle) }
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = onDelete) { Text("Удалить", color = Color(0xFFFF8B9F), fontWeight = FontWeight.SemiBold) }
+                    TextButton(onClick = { edit = true }) { Text("Изменить", color = Lilac, fontWeight = FontWeight.SemiBold) }
+                    TextButton(onClick = onClose) { Text("Закрыть", color = Subtle, fontWeight = FontWeight.SemiBold) }
                 }
             }
         }
@@ -857,7 +1020,6 @@ private fun GameDetailDialog(game: Game, sessions: List<GameSession>, onClose: (
     if (edit) GameEditorDialog(game, { edit = false }) { onEdit(it); edit = false }
     if (addSession) SessionEditorDialog({ addSession = false }) { mins, note -> onAddSession(mins, note); addSession = false }
 }
-
 @Composable
 private fun SessionEditorDialog(onDismiss: () -> Unit, onSave: (Int, String) -> Unit) {
     var minutes by remember { mutableStateOf("60") }

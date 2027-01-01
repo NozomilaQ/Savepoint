@@ -41,7 +41,7 @@ object GameServices {
    val id = o.optString("id")
    val title = o.optString("name")
    if (id.isBlank() || title.isBlank()) null else CatalogGame(
-    id=id, title=title, cover=o.optString("tiny_image"), released="",
+    id=id, title=title, cover="https://cdn.cloudflare.steamstatic.com/steam/apps/$id/library_600x900.jpg", released="",
     description="", genres="", platforms="Steam", source="steamstore"
    )
   }
@@ -74,7 +74,7 @@ object GameServices {
   return (0 until games.length()).mapNotNull { i ->
    val g=games.optJSONObject(i) ?: return@mapNotNull null
    val appid=g.optString("appid")
-   Game(title=g.optString("name","Unknown game"),hours=g.optInt("playtime_forever")/60,source="steam",externalId="steam:$appid",coverUrl="https://cdn.cloudflare.steamstatic.com/steam/apps/$appid/header.jpg")
+   Game(title=g.optString("name","Unknown game"),hours=g.optInt("playtime_forever")/60,source="steam",externalId="steam:$appid",coverUrl="https://cdn.cloudflare.steamstatic.com/steam/apps/$appid/library_600x900.jpg")
   }
  }
 }
