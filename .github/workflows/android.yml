@@ -22,7 +22,9 @@ jobs:
       - name: Verify APK
         run: |
           test -s app/build/outputs/apk/debug/app-debug.apk
-          aapt dump badging app/build/outputs/apk/debug/app-debug.apk | grep -E "package: name='com.nozomilaq.savepoint' versionCode='50' versionName='0.5.0'"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -n "$AAPT"
+          "$AAPT" dump badging app/build/outputs/apk/debug/app-debug.apk | grep -F "package: name='com.nozomilaq.savepoint' versionCode='50' versionName='0.5.0'"
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk SAVEPOINT-0.5.0.apk
       - uses: actions/upload-artifact@v4
