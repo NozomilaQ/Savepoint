@@ -191,7 +191,8 @@ private fun SavepointApp(db: SavepointDatabase) {
                                     val game = Game(
                                         title = detail.title, coverUrl = detail.cover, description = detail.description,
                                         genres = detail.genres, platforms = detail.platforms, releaseDate = detail.released,
-                                        source = detail.source, externalId = "${detail.source}:${item.id}",
+                                        source = if (item.source == "steamstore") "steam" else detail.source,
+                                        externalId = if (item.source == "steamstore") "steam:${item.id}" else "rawg:${item.id}",
                                         headerImageUrl = detail.headerImage, screenshotsJson = detail.screenshotsJson,
                                         moviesJson = detail.moviesJson, minimumRequirements = detail.minimumRequirements,
                                         recommendedRequirements = detail.recommendedRequirements, developers = detail.developers,
