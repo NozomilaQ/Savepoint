@@ -87,23 +87,32 @@ class MainActivity : ComponentActivity() {
     when (page) {
      "Главная" -> HomePage(games, done, hours, yearGames.size, { adding = true }, { selected = it }, { tab = "Статистика" })
      "Игры" -> GamesPage(games, { adding = true }, { selected = it })
-     "Каталог" -> CatalogPage(catalogQuery, { catalogQuery = it }, catalogResults, catalogBusy, rawgKey,
-      search = {
+     "Каталог" -> CatalogPage(
+      catalogQuery,
+      { value -> catalogQuery = value },
+      catalogResults,
+      catalogBusy,
+      rawgKey,
+      {
        if (catalogQuery.isNotBlank()) scope.launch {
-        catalogBusy = true; message = ""
+        catalogBusy = true
+        message = ""
         try { catalogResults = GameServices.searchRawg(catalogQuery, rawgKey) }
         catch (e: Exception) { message = e.message ?: "Не удалось выполнить поиск" }
         catalogBusy = false
        }
       },
-      add = { item -> scope.launch {
-       try {
-        val detail = GameServices.rawgDetails(item.id, rawgKey)
-        val exists = dao.findExternal("rawg:${item.id}")
-        if (exists == null) dao.insert(Game(title=detail.title, coverUrl=detail.cover, description=detail.description, genres=detail.genres, platforms=detail.platforms, releaseDate=detail.released, source="rawg", externalId="rawg:${item.id}"))
-        message = if (exists == null) "Добавлено в библиотеку" else "Эта игра уже есть в библиотеке"
-       } catch(e: Exception) { message=e.message ?: "Ошибка добавления" }
-      } }
+      { item ->
+       scope.launch {
+        try {
+         val detail = GameServices.rawgDetails(item.id, rawgKey)
+         val externalId = "rawg:" + item.id
+         val exists = dao.findExternal(externalId)
+         if (exists == null) dao.insert(Game(title=detail.title, coverUrl=detail.cover, description=detail.description, genres=detail.genres, platforms=detail.platforms, releaseDate=detail.released, source="rawg", externalId=externalId))
+         message = if (exists == null) "Добавлено в библиотеку" else "Эта игра уже есть в библиотеке"
+        } catch (e: Exception) { message = e.message ?: "Ошибка добавления" }
+       }
+      }
      )
      "Желаемое" -> GamesPage(games.filter { it.status == "Хочу пройти" }, { adding = true }, { selected = it }, "Список желаемого")
      "Персонажи" -> CharactersPage(characters, { addingCharacter = true }, { id -> scope.launch { characterDao.delete(id) } })
