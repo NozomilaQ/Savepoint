@@ -33,11 +33,11 @@ jobs:
           test -s "$APK"
           unzip -t "$APK"
           grep -Fq 'applicationId = "com.nozomilaq.savepoint"' app/build.gradle.kts
-          grep -Fq 'versionCode = 150' app/build.gradle.kts
-          grep -Fq 'versionName = "1.5.0"' app/build.gradle.kts
+          grep -Fq 'versionCode = 151' app/build.gradle.kts
+          grep -Fq 'versionName = "1.5.1"' app/build.gradle.kts
           mkdir -p release-check
-          cp "$APK" release-check/SAVEPOINT-1.5.0.apk
-          sha256sum release-check/SAVEPOINT-1.5.0.apk | tee release-check/SHA256SUMS.txt
+          cp "$APK" release-check/SAVEPOINT-1.5.1.apk
+          sha256sum release-check/SAVEPOINT-1.5.1.apk | tee release-check/SHA256SUMS.txt
           ls -lh release-check/
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -48,32 +48,36 @@ jobs:
             release-check/SHA256SUMS.txt
           retention-days: 90
       - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release SAVEPOINT 1.5.0')
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release SAVEPOINT 1.5.1')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.5.0
-          name: SAVEPOINT 1.5.0
+          tag_name: v1.5.1
+          name: SAVEPOINT 1.5.1
           target_commitish: main
           generate_release_notes: true
           files: |
             release-check/SAVEPOINT-1.5.0.apk
             release-check/SHA256SUMS.txt
           body: |
-            # SAVEPOINT 1.5.0 — первый полноценный релиз
+            # SAVEPOINT 1.5.1 — визуальный движок и расширенные карточки Steam
 
-            ## Что нового
-            - Полная переработка интерфейса в кинематографичном стиле: атмосферный фон, выразительная типографика, крупные игровые обложки и полупрозрачные поверхности.
-            - Новая главная с выделенной игрой, статистикой и годовой историей.
-            - Обновлённая библиотека с постерами, поиском, фильтрами и сортировкой.
-            - Переработанные каталог, карточка игры, коллекция персонажей и годовая статистика.
-            - Более крупные обложки Steam в карточках игр.
+            ## Интерфейс
+            - Добавлен собственный слой отрисовки SAVEPOINT: анимированная атмосферная подсветка, орбитальные детали и единый материал стеклянных поверхностей.
+            - Обновлены фон приложения, навигационная поверхность и панели с более глубоким контрастом и тонкими световыми границами.
+
+            ## Карточки игр Steam
+            - Подробное описание игры из Steam Store.
+            - Галерея скриншотов и трейлеры/видео с запуском во внешнем проигрывателе.
+            - Минимальные и рекомендуемые системные требования PC.
+            - Разработчик, издатель, сайт, дата релиза и Metacritic, если данные доступны.
+            - Данные загружаются при добавлении из каталога или при открытии импортированной Steam-игры и сохраняются локально.
+            - Миграция Room 3 → 4 сохраняет существующую библиотеку и записи.
+
+            ## Совместимость и данные
             - Android 12 (API 31) и новее.
+            - Steam Web API для импорта библиотеки по публичному профилю и API key; пароль Steam не запрашивается.
+            - Steam Store API для описаний, скриншотов, видео и системных требований.
+            - RAWG остаётся дополнительным источником каталога при наличии API key.
 
-            ## Steam
-            SAVEPOINT не запрашивает пароль Steam. Импорт использует официальный Steam Web API и требует публичности списка игр и личного Steam Web API key. Steam OpenID-вход требует серверного callback и не включён в эту сборку.
-
-            ## Важно перед обновлением
-            Создай резервную копию в настройках перед обновлением. APK собирается как debug APK в GitHub Actions; подпись может отличаться между CI-сборками. Если Android не разрешит установить поверх предыдущей версии, не удаляй старое приложение до экспорта резервной копии.
-
-            ## Источники данных
-            RAWG используется при наличии собственного API key и требует соблюдения условий RAWG и указания источника. Steam и Valve не связаны с SAVEPOINT.
+            ## Перед обновлением
+            Рекомендуется экспортировать резервную копию. Сборка GitHub Actions подписывается CI debug-ключом; если подписи не совпадают, Android может не разрешить установку поверх предыдущей сборки.
