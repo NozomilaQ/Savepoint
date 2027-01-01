@@ -190,12 +190,16 @@ private fun SavepointApp(db: SavepointDatabase) {
                             },
                             add = { item -> scope.launch {
                                 runCatching {
-                                    val game = if (item.source == "steamstore") Game(title = item.title, coverUrl = item.cover, platforms = "Steam", source = "steamstore", externalId = "steamstore:${item.id}")
-                                    else {
-                                        val detail = GameServices.rawgDetails(item.id, rawgKey)
-                                        Game(title = detail.title, coverUrl = detail.cover, description = detail.description, genres = detail.genres,
-                                            platforms = detail.platforms, releaseDate = detail.released, source = "rawg", externalId = "rawg:${item.id}")
-                                    }
+                                    val detail = if (item.source == "steamstore") GameServices.steamDetails(item.id) else GameServices.rawgDetails(item.id, rawgKey)
+                                    val game = Game(
+                                        title = detail.title, coverUrl = detail.cover, description = detail.description,
+                                        genres = detail.genres, platforms = detail.platforms, releaseDate = detail.released,
+                                        source = detail.source, externalId = "${detail.source}:${item.id}",
+                                        headerImageUrl = detail.headerImage, screenshotsJson = detail.screenshotsJson,
+                                        moviesJson = detail.moviesJson, minimumRequirements = detail.minimumRequirements,
+                                        recommendedRequirements = detail.recommendedRequirements, developers = detail.developers,
+                                        publishers = detail.publishers, metacritic = detail.metacritic, website = detail.website
+                                    )
                                     val exists = db.games().findExternal(game.externalId)
                                     if (exists == null) db.games().insert(game)
                                     if (exists == null) "Добавлено в библиотеку" else "Эта игра уже есть в библиотеке"
@@ -323,6 +327,9 @@ private fun Game.toJson() = JSONObject().apply {
     put("platforms", platforms); put("releaseDate", releaseDate); put("startedAt", startedAt)
     put("completedAt", completedAt); put("source", source); put("externalId", externalId)
     put("isFavorite", isFavorite); put("playtimeMinutes", playtimeMinutes)
+    put("headerImageUrl", headerImageUrl); put("screenshotsJson", screenshotsJson); put("moviesJson", moviesJson)
+    put("minimumRequirements", minimumRequirements); put("recommendedRequirements", recommendedRequirements)
+    put("developers", developers); put("publishers", publishers); put("metacritic", metacritic); put("website", website)
 }
 private fun FavoriteCharacter.toJson() = JSONObject().apply {
     put("id", id); put("name", name); put("gameTitle", gameTitle); put("imageUrl", imageUrl); put("note", note)
@@ -337,7 +344,11 @@ private fun JSONObject.toGame() = Game(
     platforms = optString("platforms"), releaseDate = optString("releaseDate"), startedAt = optString("startedAt"),
     completedAt = optString("completedAt"), source = optString("source", "manual"),
     externalId = optString("externalId"), isFavorite = optBoolean("isFavorite"),
-    playtimeMinutes = optInt("playtimeMinutes")
+    playtimeMinutes = optInt("playtimeMinutes"), headerImageUrl = optString("headerImageUrl"),
+    screenshotsJson = optString("screenshotsJson", "[]"), moviesJson = optString("moviesJson", "[]"),
+    minimumRequirements = optString("minimumRequirements"), recommendedRequirements = optString("recommendedRequirements"),
+    developers = optString("developers"), publishers = optString("publishers"), metacritic = optInt("metacritic"),
+    website = optString("website")
 )
 private fun JSONObject.toCharacter() = FavoriteCharacter(
     id = optLong("id"), name = optString("name"), gameTitle = optString("gameTitle"),
