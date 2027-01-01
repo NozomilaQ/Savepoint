@@ -1,68 +1,83 @@
 name: Android build and release
+
 on:
   push:
     branches: [ main, 'release/**' ]
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
-      - name: Build debug APK
+      - name: Build APK
         run: gradle --no-daemon clean assembleDebug
-      - name: Verify APK
+      - name: Verify APK and release metadata
+        shell: bash
         run: |
-          test -s app/build/outputs/apk/debug/app-debug.apk
-          unzip -t app/build/outputs/apk/debug/app-debug.apk
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          unzip -t "$APK"
           grep -Fq 'applicationId = "com.nozomilaq.savepoint"' app/build.gradle.kts
-          grep -Fq 'versionCode = 50; versionName = "0.5.0"' app/build.gradle.kts
-      - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk SAVEPOINT-0.5.0.apk
-      - uses: actions/upload-artifact@v4
+          grep -Fq 'versionCode = 100' app/build.gradle.kts
+          grep -Fq 'versionName = "1.0.0"' app/build.gradle.kts
+          mkdir -p release-check
+          cp "$APK" release-check/SAVEPOINT-1.0.0.apk
+          sha256sum release-check/SAVEPOINT-1.0.0.apk | tee release-check/SHA256SUMS.txt
+          ls -lh release-check/
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: SAVEPOINT-0.5.0
-          path: SAVEPOINT-0.5.0.apk
-          retention-days: 30
+          name: SAVEPOINT-1.0.0
+          path: |
+            release-check/SAVEPOINT-1.0.0.apk
+            release-check/SHA256SUMS.txt
+          retention-days: 90
       - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release SAVEPOINT 0.5.0')
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release SAVEPOINT 1.0.0')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.5.0
-          name: SAVEPOINT 0.5.0
+          tag_name: v1.0.0
+          name: SAVEPOINT 1.0.0
           target_commitish: main
           generate_release_notes: true
-          files: SAVEPOINT-0.5.0.apk
+          files: |
+            release-check/SAVEPOINT-1.0.0.apk
+            release-check/SHA256SUMS.txt
           body: |
-            ## SAVEPOINT 0.5.0
+            # SAVEPOINT 1.0.0 — первый полноценный релиз
 
-            ### Интерфейс
-            - Полностью переработаны главная, библиотека, каталог, персонажи и статистика.
-            - Новый glass-визуал: более выразительные карточки, аккуратные отступы, контрастная типографика и фиолетовые градиенты.
-            - Горизонтальные фильтры и поиск по собственной библиотеке.
-            - Быстрый доступ к желаемому, персонажам, библиотеке и годовому отчёту.
-            - Полноценные пустые состояния вместо пустых экранов.
+            ## Что нового
+            - Переработанная библиотека: постеры, статусы, поиск, сортировка и избранное.
+            - Полноэкранная карточка игры с описанием, оценкой, отзывом и журналом игровых сессий.
+            - Учёт времени по игровым сессиям.
+            - Каталог Steam Store без обязательного ключа; RAWG как дополнительный источник.
+            - Импорт и повторная синхронизация публичной библиотеки Steam.
+            - Синхронизация Steam обновляет время, не затирая личные статусы и оценки.
+            - Коллекция любимых персонажей с редактированием.
+            - Годовая статистика, активность по месяцам и топ игр.
+            - Экспорт и восстановление JSON-копии: игры, персонажи и игровые сессии.
+            - Миграция Room 2 → 3.
 
-            ### Игры и каталог
-            - Каталог работает без обязательного RAWG API key: при отсутствии ключа ищет игры в Steam Store.
-            - RAWG остаётся доступен при добавлении собственного API key.
-            - Быстрое добавление игр из результатов с обложками и защитой от дублей.
-            - Улучшенные карточки игр и экран любимых персонажей.
+            ## Steam
+            SAVEPOINT не запрашивает пароль Steam. Импорт использует официальный Steam Web API и требует публичности списка игр и личного Steam Web API key. Steam OpenID-вход требует серверного callback и не включён в эту сборку.
 
-            ### SAVEPOINT Wrapped
-            - График завершённых игр по месяцам на основе реальных дат.
-            - Статистика часов, средней оценки, статусов и топа игр.
-            - Поделиться итогами года через системное меню Android.
+            ## Важно перед обновлением
+            Создай резервную копию в настройках перед обновлением. APK собирается как debug APK в GitHub Actions; подпись может отличаться между CI-сборками. Если Android не разрешит установить поверх предыдущей версии, не удаляй старое приложение до экспорта резервной копии.
 
-            ### Надёжность
-            - Сохранена прежняя applicationId и база Room для обновления поверх 0.1.0.
-            - APK проверяется на существование, package name, versionCode и versionName перед публикацией.
-            - Steam-импорт и RAWG-каталог сохранены.
+            ## Источники данных
+            RAWG используется при наличии собственного API key и требует соблюдения условий RAWG и указания источника. Steam и Valve не связаны с SAVEPOINT.
