@@ -397,7 +397,7 @@ private fun HomeScreen(games: List<Game>, yearGames: List<Game>, hours: Int, don
         }
         if (featured != null) {
             Surface(onClick = { onOpen(featured) }, shape = RoundedCornerShape(32.dp), color = Color(0xFF241A35),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = .7f)), shadowElevation = 8.dp) {
+                border = BorderStroke(1.dp, Color(0x77D9B7FF)), shadowElevation = 18.dp) {
                 Box(Modifier.fillMaxWidth().height(270.dp)) {
                     if (featured.headerImageUrl.isNotBlank()) AsyncImage(featured.headerImageUrl, featured.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     else if (featured.coverUrl.isNotBlank()) AsyncImage(featured.coverUrl, featured.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -405,7 +405,7 @@ private fun HomeScreen(games: List<Game>, yearGames: List<Game>, hours: Int, don
                     Column(Modifier.align(Alignment.BottomStart).padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Surface(color = Color(0xCC241A38), shape = RoundedCornerShape(50.dp)) {
                             Text(if (featured.status == "Играю") "СЕЙЧАС В ИГРЕ" else featured.status.uppercase(),
-                                color = Color(0xFF241A35), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
+                                color = Color(0xFFF7F1FF), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
                         }
                         Text(featured.title, color = Color.White, fontSize = 25.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold, maxLines = 2)
@@ -553,7 +553,7 @@ private fun LibraryScreen(games: List<Game>, title: String, onAdd: () -> Unit, o
 @Composable
 private fun GamePosterCard(game: Game, onClick: () -> Unit) {
     Surface(onClick = onClick, shape = RoundedCornerShape(27.dp), color = Color(0xD91B1430),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = .96f)), shadowElevation = 5.dp) {
+        border = BorderStroke(1.dp, Color(0x55DCC8FF)), shadowElevation = 10.dp) {
         Column {
             Box(Modifier.fillMaxWidth().height(205.dp).background(Color(0xFF2B203B))) {
                 if (game.coverUrl.isNotBlank()) AsyncImage(game.coverUrl, game.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -629,8 +629,8 @@ private fun CatalogScreen(query: String, onQuery: (String) -> Unit, results: Lis
             EmptyPanel("Мир игр огромен", "Введи название и найди игру, которую захочется сохранить в своей истории.", "Искать игры", search)
         } else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 0.dp, top = 14.dp, end = 0.dp, bottom = 15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             items(results, key = { it.source + it.id }) { item ->
-                Surface(shape = RoundedCornerShape(23.dp), color = Color(0xD91B1430),
-                    border = BorderStroke(1.dp, Color(0x55E9D7FF)), shadowElevation = 8.dp) {
+                Surface(shape = RoundedCornerShape(25.dp), color = Color(0xC91B1430),
+                    border = BorderStroke(1.dp, Color(0x55D9B7FF)), shadowElevation = 12.dp) {
                     Row(Modifier.fillMaxWidth().padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
                         AsyncImage(item.cover, item.title, Modifier.size(82.dp, 108.dp).clip(RoundedCornerShape(14.dp)), contentScale = ContentScale.Crop)
                         Spacer(Modifier.width(12.dp))
@@ -1177,8 +1177,8 @@ private fun CharacterEditorDialog(character: FavoriteCharacter?, games: List<Gam
 
 @Composable
 private fun GlassPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = Color(0xD91B1430),
-        border = BorderStroke(1.dp, Color(0x55E9D7FF)), shadowElevation = 12.dp) {
+    Surface(modifier = modifier, shape = RoundedCornerShape(28.dp), color = Color(0xC91B1430),
+        border = BorderStroke(1.dp, Brush.linearGradient(listOf(Color(0x66D9B7FF), Color(0x224A8DFF), Color(0x557A4CA8)))), shadowElevation = 16.dp, tonalElevation = 2.dp) {
         Column(content = content)
     }
 }
@@ -1197,8 +1197,8 @@ private fun StatTile(label: String, value: String, icon: androidx.compose.ui.gra
 
 @Composable
 private fun QuickTile(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit, modifier: Modifier) {
-    Surface(onClick = onClick, modifier = modifier.height(91.dp), shape = RoundedCornerShape(17.dp),
-        color = Color(0xD91B1430), border = BorderStroke(1.dp, Color.White.copy(alpha = .11f))) {
+    Surface(onClick = onClick, modifier = modifier.height(96.dp), shape = RoundedCornerShape(22.dp),
+        color = Color(0xC91B1430), border = BorderStroke(1.dp, Color(0x44D9B7FF)), shadowElevation = 8.dp) {
         Column(Modifier.fillMaxSize().padding(7.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center) {
             Icon(icon, null, tint = Lilac, modifier = Modifier.size(23.dp))
