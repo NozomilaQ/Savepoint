@@ -146,11 +146,8 @@ private fun SavepointApp(db: SavepointDatabase) {
     val yearGames = games.filter { it.completedAt.startsWith(year.toString()) }
     val favoriteCount = games.count { it.isFavorite }
 
-        Box(Modifier.fillMaxSize().background(Brush.linearGradient(
-            0f to Color(0xFF0B0715), .48f to Color(0xFF1A0D2C), 1f to Color(0xFF10091E)
-        ))) {
-            Box(Modifier.size(360.dp).offset((-170).dp, (-150).dp).blur(115.dp).background(Color(0x775D20A8), CircleShape))
-            Box(Modifier.size(290.dp).align(Alignment.BottomEnd).offset(130.dp, 80.dp).blur(110.dp).background(Color(0x554F1E8B), CircleShape))
+        Box(Modifier.fillMaxSize().background(SavepointVisuals.Void)) {
+            SavepointAtmosphere(Modifier.fillMaxSize())
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 Row(
                     Modifier.fillMaxWidth().padding(start = 22.dp, end = 16.dp, top = 13.dp, bottom = 10.dp),
@@ -162,7 +159,7 @@ private fun SavepointApp(db: SavepointDatabase) {
                             Spacer(Modifier.width(6.dp))
                             Icon(Icons.Default.AutoAwesome, null, tint = Lilac, modifier = Modifier.size(19.dp))
                         }
-                        Text("YOUR PLAYING STORY", color = Subtle, fontSize = 9.sp, letterSpacing = 3.1.sp)
+                        Text("ТВОЯ ИГРОВАЯ ИСТОРИЯ", color = Subtle, fontSize = 9.sp, letterSpacing = 2.6.sp)
                     }
                     Surface(onClick = { tab = "Настройки" }, shape = CircleShape,
                         color = Color.White.copy(alpha = .07f), border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
@@ -254,8 +251,8 @@ private fun SavepointApp(db: SavepointDatabase) {
                     Triple("Статистика", Icons.Default.BarChart, "Статистика")
                 )
                 Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp),
-                    shape = RoundedCornerShape(25.dp), color = Color(0xE8171028),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = .09f)), shadowElevation = 18.dp) {
+                    shape = RoundedCornerShape(25.dp), color = Color(0xE80E0B1A),
+                    border = BorderStroke(1.dp, Color(0x447F68A8)), shadowElevation = 22.dp) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 6.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                         navItems.forEach { (label, icon, destination) ->
@@ -1075,8 +1072,8 @@ private fun CharacterEditorDialog(character: FavoriteCharacter?, games: List<Gam
 
 @Composable
 private fun GlassPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(modifier = modifier, shape = RoundedCornerShape(25.dp), color = SurfaceGlass,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = .13f)), shadowElevation = 9.dp) {
+    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = Color(0xD91C1730),
+        border = BorderStroke(1.dp, Color(0x557F68A8)), shadowElevation = 12.dp) {
         Column(content = content)
     }
 }
