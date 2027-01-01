@@ -53,24 +53,24 @@ import org.json.JSONObject
 import java.time.LocalDate
 import java.time.YearMonth
 
-private val Night = Color(0xFF10091E)
-private val Night2 = Color(0xFF1A1030)
-private val SurfaceGlass = Color(0xD9271B40)
-private val Violet = Color(0xFF9B55F5)
-private val Lilac = Color(0xFFD8B5FF)
-private val White = Color(0xFFFFF9FF)
-private val Subtle = Color(0xFFB8A9CC)
-private val Gold = Color(0xFFFFD18B)
+private val Night = Color(0xFFF5F2F8)
+private val Night2 = Color(0xFFFCFAFF)
+private val SurfaceGlass = Color(0xDFFFFFFF)
+private val Violet = Color(0xFF8968C8)
+private val Lilac = Color(0xFF8968C8)
+private val White = Color(0xFF292238)
+private val Subtle = Color(0xFF81788D)
+private val Gold = Color(0xFFB17B35)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val database = SavepointDatabase.get(this)
-        window.statusBarColor = android.graphics.Color.rgb(16, 9, 30)
-        window.navigationBarColor = android.graphics.Color.rgb(16, 9, 30)
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.rgb(245, 242, 248)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(
-                primary = Lilac, onPrimary = Night, secondary = Violet, background = Night,
+                primary = Violet, onPrimary = Color.White, secondary = Violet, background = Night,
                 surface = Night2, onSurface = White, onBackground = White,
                 outline = Color(0xFF665578), error = Color(0xFFFF8299)
             )) { SavepointApp(database) }
@@ -251,18 +251,18 @@ private fun SavepointApp(db: SavepointDatabase) {
                     Triple("Персонажи", Icons.Default.Favorite, "Персонажи"),
                     Triple("Статистика", Icons.Default.BarChart, "Статистика")
                 )
-                Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp),
-                    shape = RoundedCornerShape(25.dp), color = Color(0xE80E0B1A),
-                    border = BorderStroke(1.dp, Color(0x447F68A8)), shadowElevation = 22.dp) {
+                Surface(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp),
+                    shape = RoundedCornerShape(29.dp), color = Color(0xEFFFFFFF),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = .92f)), shadowElevation = 8.dp) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 6.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                         navItems.forEach { (label, icon, destination) ->
                             val active = tab == destination
-                            Surface(onClick = { tab = destination }, shape = RoundedCornerShape(18.dp),
-                                color = if (active) Color(0xFF65329A).copy(alpha = .72f) else Color.Transparent) {
+                            Surface(onClick = { tab = destination }, shape = RoundedCornerShape(20.dp),
+                                color = if (active) Color(0xFFECE5F7) else Color.Transparent) {
                                 Column(Modifier.widthIn(min = 55.dp).padding(horizontal = 10.dp, vertical = 7.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Icon(icon, null, tint = if (active) White else Subtle, modifier = Modifier.size(21.dp))
+                                    Icon(icon, null, tint = if (active) Violet else Subtle, modifier = Modifier.size(21.dp))
                                     Text(label, color = if (active) Lilac else Subtle, fontSize = 9.sp,
                                         fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
                                 }
@@ -413,7 +413,7 @@ private fun HomeScreen(games: List<Game>, yearGames: List<Game>, hours: Int, don
                 }
             }
         } else {
-            Surface(onClick = onCatalog, shape = RoundedCornerShape(28.dp), color = Color(0xFF28183E),
+            Surface(onClick = onCatalog, shape = RoundedCornerShape(28.dp), color = Color(0xFFF9F7FC),
                 border = BorderStroke(1.dp, Color.White.copy(alpha = .12f))) {
                 Column(Modifier.fillMaxWidth().padding(23.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Icon(Icons.Default.SportsEsports, null, tint = Lilac, modifier = Modifier.size(35.dp))
@@ -428,7 +428,7 @@ private fun HomeScreen(games: List<Game>, yearGames: List<Game>, hours: Int, don
             EditorialStat("ПРОЙДЕНО", done.toString(), Icons.Default.CheckCircle, Modifier.weight(1f))
             EditorialStat("ЧАСЫ", hours.toString(), Icons.Default.Schedule, Modifier.weight(1f))
         }
-        Surface(shape = RoundedCornerShape(28.dp), color = Color(0xC9221638),
+        Surface(shape = RoundedCornerShape(28.dp), color = Color(0xDFFFFFFF),
             border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
             Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                 Text("SAVEPOINT RECAP · $currentYear", color = Lilac, fontSize = 10.sp, letterSpacing = 2.1.sp, fontWeight = FontWeight.Bold)
@@ -469,7 +469,7 @@ private fun HomeScreen(games: List<Game>, yearGames: List<Game>, hours: Int, don
 
 @Composable
 private fun EditorialStat(label: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier) {
-    Surface(modifier, shape = RoundedCornerShape(22.dp), color = Color(0xB925183C),
+    Surface(modifier, shape = RoundedCornerShape(22.dp), color = Color(0xDFFFFFFF),
         border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
         Column(Modifier.padding(vertical = 14.dp, horizontal = 11.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(icon, null, tint = Lilac, modifier = Modifier.size(19.dp))
@@ -481,10 +481,10 @@ private fun EditorialStat(label: String, value: String, icon: androidx.compose.u
 
 @Composable
 private fun MiniGameCard(game: Game, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = RoundedCornerShape(19.dp), color = Color(0xFF241735),
+    Surface(onClick = onClick, shape = RoundedCornerShape(19.dp), color = Color(0xDFFFFFFF),
         border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
         Column(Modifier.width(132.dp)) {
-            Box(Modifier.fillMaxWidth().height(155.dp).background(Color(0xFF39254F))) {
+            Box(Modifier.fillMaxWidth().height(155.dp).background(Color(0xFFE9E3F0))) {
                 if (game.coverUrl.isNotBlank()) AsyncImage(game.coverUrl, game.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 else Icon(Icons.Default.SportsEsports, null, tint = Lilac, modifier = Modifier.align(Alignment.Center).size(34.dp))
                 Box(Modifier.fillMaxWidth().height(55.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE810091E)))))
@@ -525,7 +525,7 @@ private fun LibraryScreen(games: List<Game>, title: String, onAdd: () -> Unit, o
             listOf("Все", "Играю", "Пройдена", "Брошена", "Хочу пройти").forEach { label ->
                 val active = filter == label
                 Surface(onClick = { filter = label }, shape = RoundedCornerShape(50.dp),
-                    color = if (active) Violet else Color(0x552B2040),
+                    color = if (active) Violet else Color(0x99FFFFFF),
                     border = BorderStroke(1.dp, if (active) Lilac.copy(alpha = .5f) else Color.White.copy(alpha = .1f))) {
                     Text(label, color = if (active) White else Subtle, fontSize = 10.sp, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp))
@@ -554,10 +554,10 @@ private fun LibraryScreen(games: List<Game>, title: String, onAdd: () -> Unit, o
 }
 @Composable
 private fun GamePosterCard(game: Game, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = RoundedCornerShape(22.dp), color = Color(0xD91A142B),
-        border = BorderStroke(1.dp, Color(0x557F68A8)), shadowElevation = 9.dp) {
+    Surface(onClick = onClick, shape = RoundedCornerShape(22.dp), color = Color(0xDFFFFFFF),
+        border = BorderStroke(1.dp, Color(0x99FFFFFF)), shadowElevation = 9.dp) {
         Column {
-            Box(Modifier.fillMaxWidth().height(205.dp).background(Brush.linearGradient(listOf(Color(0xFF56377B), Color(0xFF211630))))) {
+            Box(Modifier.fillMaxWidth().height(205.dp).background(Brush.linearGradient(listOf(Color(0xFFE6DFEF), Color(0xFFF3EFF7))))) {
                 if (game.coverUrl.isNotBlank()) AsyncImage(game.coverUrl, game.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Icon(Icons.Default.SportsEsports, null, tint = Lilac.copy(alpha = .8f), modifier = Modifier.size(44.dp))
@@ -585,7 +585,7 @@ private fun GameListCard(game: Game, onClick: () -> Unit) {
     Surface(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
         color = SurfaceGlass, border = BorderStroke(1.dp, Color.White.copy(alpha = .11f))) {
         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(76.dp, 82.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF392650))) {
+            Box(Modifier.size(76.dp, 82.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFE9E3F0))) {
                 if (game.coverUrl.isNotBlank()) AsyncImage(game.coverUrl, game.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 else Icon(Icons.Default.SportsEsports, null, tint = Lilac, modifier = Modifier.align(Alignment.Center))
             }
@@ -629,8 +629,8 @@ private fun CatalogScreen(query: String, onQuery: (String) -> Unit, results: Lis
             EmptyPanel("Мир игр огромен", "Введи название и найди игру, которую захочется сохранить в своей истории.", "Искать игры", search)
         } else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 0.dp, top = 14.dp, end = 0.dp, bottom = 15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             items(results, key = { it.source + it.id }) { item ->
-                Surface(shape = RoundedCornerShape(23.dp), color = Color(0xD91B1630),
-                    border = BorderStroke(1.dp, Color(0x557F68A8)), shadowElevation = 8.dp) {
+                Surface(shape = RoundedCornerShape(23.dp), color = Color(0xDFFFFFFF),
+                    border = BorderStroke(1.dp, Color(0x99FFFFFF)), shadowElevation = 8.dp) {
                     Row(Modifier.fillMaxWidth().padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
                         AsyncImage(item.cover, item.title, Modifier.size(82.dp, 108.dp).clip(RoundedCornerShape(14.dp)), contentScale = ContentScale.Crop)
                         Spacer(Modifier.width(12.dp))
@@ -639,7 +639,7 @@ private fun CatalogScreen(query: String, onQuery: (String) -> Unit, results: Lis
                             Text(listOf(item.released.take(4), item.genres, item.platforms).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { "STEAM STORE" },
                                 color = Subtle, fontSize = 10.sp, maxLines = 2)
                         }
-                        Surface(onClick = { add(item) }, shape = CircleShape, color = Color(0xFF8F4BD2)) {
+                        Surface(onClick = { add(item) }, shape = CircleShape, color = Color(0xFF8968C8)) {
                             Box(Modifier.size(37.dp), contentAlignment = Alignment.Center) { Icon(Icons.Default.Add, null, tint = White) }
                         }
                     }
@@ -667,10 +667,10 @@ private fun CharacterScreen(characters: List<FavoriteCharacter>, onAdd: () -> Un
             verticalArrangement = Arrangement.spacedBy(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(bottom = 18.dp)) {
             items(characters, key = { it.id }) { c ->
-                Surface(shape = RoundedCornerShape(22.dp), color = Color(0xC9231738),
+                Surface(shape = RoundedCornerShape(22.dp), color = Color(0xDFFFFFFF),
                     border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
                     Column {
-                        Box(Modifier.fillMaxWidth().height(190.dp).background(Color(0xFF30203F))) {
+                        Box(Modifier.fillMaxWidth().height(190.dp).background(Color(0xFFE9E3F0))) {
                             if (c.imageUrl.isNotBlank()) AsyncImage(c.imageUrl, c.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                             else Icon(Icons.Default.Person, null, tint = Lilac, modifier = Modifier.align(Alignment.Center).size(55.dp))
                             Box(Modifier.fillMaxWidth().height(70.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xEE160D24)))))
@@ -709,12 +709,12 @@ private fun StatisticsScreen(games: List<Game>, sessions: List<GameSession>, yea
             listOf("Месяц", "Год", "Всё время").forEach { item ->
                 val active = period == item
                 Surface(onClick = { period = item }, shape = RoundedCornerShape(50.dp),
-                    color = if (active) Violet else Color(0x552B2040), border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
+                    color = if (active) Violet else Color(0x99FFFFFF), border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
                     Text(item, color = if (active) White else Subtle, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp))
                 }
             }
         }
-        Surface(shape = RoundedCornerShape(30.dp), color = Color(0xD426193E),
+        Surface(shape = RoundedCornerShape(30.dp), color = Color(0xDFFFFFFF),
             border = BorderStroke(1.dp, Color.White.copy(alpha = .13f))) {
             Column(Modifier.fillMaxWidth().padding(21.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                 Text("SAVEPOINT RECAP · $year", color = Lilac, fontSize = 9.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
@@ -731,7 +731,7 @@ private fun StatisticsScreen(games: List<Game>, sessions: List<GameSession>, yea
             EditorialStat("ПРОЙДЕНО", games.count { it.status == "Пройдена" }.toString(), Icons.Default.EmojiEvents, Modifier.weight(1f))
             EditorialStat("СЕССИЙ", sessions.size.toString(), Icons.Default.History, Modifier.weight(1f))
         }
-        Surface(shape = RoundedCornerShape(26.dp), color = Color(0xB9231738), border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
+        Surface(shape = RoundedCornerShape(26.dp), color = Color(0xDFFFFFFF), border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Игровая активность", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 Text("Завершённые игры по месяцам", color = Subtle, fontSize = 11.sp)
@@ -747,7 +747,7 @@ private fun StatisticsScreen(games: List<Game>, sessions: List<GameSession>, yea
                 }
             }
         }
-        Surface(shape = RoundedCornerShape(26.dp), color = Color(0xB9231738), border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
+        Surface(shape = RoundedCornerShape(26.dp), color = Color(0xDFFFFFFF), border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Твои лучшие игры", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 if (top.isEmpty()) Text("Добавляй оценки — здесь появится твой личный рейтинг.", color = Subtle, fontSize = 11.sp)
@@ -866,7 +866,7 @@ private fun GameEditorDialog(game: Game?, onDismiss: () -> Unit, onSave: (Game) 
     var platform by remember(game?.id) { mutableStateOf(game?.platforms.orEmpty()) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxWidth(.94f).fillMaxHeight(.94f), shape = RoundedCornerShape(29.dp),
-            color = Color(0xFF171025), border = BorderStroke(1.dp, Color.White.copy(alpha = .14f)), shadowElevation = 24.dp) {
+            color = Color(0xFFF9F7FC), border = BorderStroke(1.dp, Color.White.copy(alpha = .14f)), shadowElevation = 24.dp) {
             Column {
                 Row(Modifier.fillMaxWidth().padding(start = 19.dp, end = 12.dp, top = 14.dp, bottom = 9.dp),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -895,7 +895,7 @@ private fun GameEditorDialog(game: Game?, onDismiss: () -> Unit, onSave: (Game) 
                                     pair.forEach { label ->
                                         val active = status == label
                                         Surface(onClick = { status = label }, modifier = Modifier.weight(1f),
-                                            shape = RoundedCornerShape(13.dp), color = if (active) Color(0xFF7135A9) else Color(0xFF241A35),
+                                            shape = RoundedCornerShape(13.dp), color = if (active) Color(0xFF8968C8) else Color(0xFF241A35),
                                             border = BorderStroke(1.dp, if (active) Lilac.copy(alpha = .55f) else Color.White.copy(alpha = .1f))) {
                                             Text(label, color = if (active) White else Subtle, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
                                                 modifier = Modifier.padding(vertical = 12.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -1132,7 +1132,7 @@ private fun GameDetailDialog(game: Game, sessions: List<GameSession>, onMetadata
 private fun SessionEditorDialog(onDismiss: () -> Unit, onSave: (Int, String) -> Unit) {
     var minutes by remember { mutableStateOf("60") }
     var note by remember { mutableStateOf("") }
-    AlertDialog(onDismissRequest = onDismiss, containerColor = Color(0xFF2A2042),
+    AlertDialog(onDismissRequest = onDismiss, containerColor = Color(0xFFF9F7FC),
         title = { Text("Новая игровая сессия", color = White) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -1151,7 +1151,7 @@ private fun CharacterEditorDialog(character: FavoriteCharacter?, games: List<Gam
     var game by remember(character?.id) { mutableStateOf(character?.gameTitle.orEmpty()) }
     var image by remember(character?.id) { mutableStateOf(character?.imageUrl.orEmpty()) }
     var note by remember(character?.id) { mutableStateOf(character?.note.orEmpty()) }
-    AlertDialog(onDismissRequest = onDismiss, containerColor = Color(0xFF2A2042),
+    AlertDialog(onDismissRequest = onDismiss, containerColor = Color(0xFFF9F7FC),
         title = { Text(if (character == null) "Любимый персонаж" else "Изменить персонажа", color = White) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1172,8 +1172,8 @@ private fun CharacterEditorDialog(character: FavoriteCharacter?, games: List<Gam
 
 @Composable
 private fun GlassPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = Color(0xD91C1730),
-        border = BorderStroke(1.dp, Color(0x557F68A8)), shadowElevation = 12.dp) {
+    Surface(modifier = modifier, shape = RoundedCornerShape(26.dp), color = Color(0xDFFFFFFF),
+        border = BorderStroke(1.dp, Color(0x99FFFFFF)), shadowElevation = 12.dp) {
         Column(content = content)
     }
 }
@@ -1193,7 +1193,7 @@ private fun StatTile(label: String, value: String, icon: androidx.compose.ui.gra
 @Composable
 private fun QuickTile(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit, modifier: Modifier) {
     Surface(onClick = onClick, modifier = modifier.height(91.dp), shape = RoundedCornerShape(17.dp),
-        color = Color(0xB52A1D43), border = BorderStroke(1.dp, Color.White.copy(alpha = .11f))) {
+        color = Color(0xDFFFFFFF), border = BorderStroke(1.dp, Color.White.copy(alpha = .11f))) {
         Column(Modifier.fillMaxSize().padding(7.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center) {
             Icon(icon, null, tint = Lilac, modifier = Modifier.size(23.dp))
@@ -1208,7 +1208,7 @@ private fun EmptyPanel(title: String, description: String, action: String, onCli
     GlassPanel(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 27.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.size(65.dp).clip(CircleShape).background(Color(0xFF6F3AA0).copy(alpha = .3f)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(65.dp).clip(CircleShape).background(Color(0xFFECE5F7).copy(alpha = .3f)), contentAlignment = Alignment.Center) {
                 Icon(Icons.Default.AutoAwesome, null, tint = Lilac, modifier = Modifier.size(30.dp))
             }
             Text(title, color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
