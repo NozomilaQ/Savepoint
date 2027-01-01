@@ -617,7 +617,7 @@ private fun CatalogScreen(query: String, onQuery: (String) -> Unit, results: Lis
         if (results.isEmpty() && !busy) {
             Spacer(Modifier.height(18.dp))
             EmptyPanel("Мир игр огромен", "Введи название и найди игру, которую захочется сохранить в своей истории.", "Искать игры", search)
-        } else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = 14.dp, bottom = 15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+        } else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 0.dp, top = 14.dp, end = 0.dp, bottom = 15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
             items(results, key = { it.source + it.id }) { item ->
                 Surface(shape = RoundedCornerShape(21.dp), color = Color(0xC9231738),
                     border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
