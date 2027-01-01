@@ -234,7 +234,7 @@ private fun SavepointApp(db: SavepointDatabase) {
                         },
                         onOpenSteamKey = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://steamcommunity.com/dev/apikey"))) },
                         onExport = { exportBackup.launch("SAVEPOINT-backup-${LocalDate.now()}.json") },
-                        onImport = { importBackup.launch(arrayOf("application/json", "text/*")) },
+                        onImportBackup = { importBackup.launch(arrayOf("application/json", "text/*")) },
                         gamesCount = games.size
                     )
                     else -> HomeScreen(games, yearGames, totalHours, done, { selected = it }, { addingGame = true },
