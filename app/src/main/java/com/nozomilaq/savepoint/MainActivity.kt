@@ -848,7 +848,7 @@ private fun SettingsScreen(rawg: String, onRawg: (String) -> Unit, steam: String
         if (notice.isNotBlank()) Text(notice, color = Lilac, fontSize = 11.sp, lineHeight = 16.sp)
         GlassPanel(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("SAVEPOINT 1.5.1", color = White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text("SAVEPOINT 1.5.2", color = White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Text("$gamesCount игр · Android 12+ · Steam · RAWG · Wrapped", color = Subtle, fontSize = 10.sp)
             }
         }
