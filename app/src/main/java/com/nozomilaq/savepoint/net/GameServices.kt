@@ -7,7 +7,7 @@ import org.json.JSONObject
 import java.net.URLEncoder
 import com.nozomilaq.savepoint.data.Game
 
-data class CatalogGame(val id: String, val title: String, val cover: String, val released: String, val description: String, val genres: String, val platforms: String)
+data class CatalogGame(val id: String, val title: String, val cover: String, val released: String, val description: String, val genres: String, val platforms: String, val source: String = "rawg")
 object GameServices {
  private val client = OkHttpClient()
  private suspend fun get(url: String): JSONObject = withContext(Dispatchers.IO) {
@@ -28,6 +28,22 @@ object GameServices {
    CatalogGame(o.optString("id"), o.optString("name"), o.optString("background_image"), o.optString("released"), "",
     (0 until (genres?.length() ?: 0)).mapNotNull { genres?.optJSONObject(it)?.optString("name") }.joinToString(", "),
     (0 until (platforms?.length() ?: 0)).mapNotNull { platforms?.optJSONObject(it)?.optJSONObject("platform")?.optString("name") }.joinToString(", "))
+  }
+ }
+
+ suspend fun searchSteamStore(query: String): List<CatalogGame> {
+  require(query.isNotBlank()) { "Введи название игры для поиска." }
+  val q = URLEncoder.encode(query, "UTF-8")
+  val json = get("https://store.steampowered.com/api/storesearch/?term=$q&l=russian&cc=fi")
+  val arr = json.optJSONArray("items") ?: return emptyList()
+  return (0 until arr.length()).mapNotNull { i ->
+   val o = arr.optJSONObject(i) ?: return@mapNotNull null
+   val id = o.optString("id")
+   val title = o.optString("name")
+   if (id.isBlank() || title.isBlank()) null else CatalogGame(
+    id=id, title=title, cover=o.optString("tiny_image"), released="",
+    description="", genres="", platforms="Steam", source="steamstore"
+   )
   }
  }
  suspend fun rawgDetails(id: String, apiKey: String): CatalogGame {
