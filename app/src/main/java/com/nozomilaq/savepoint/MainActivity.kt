@@ -156,120 +156,187 @@ class MainActivity : ComponentActivity() {
 @Composable private fun GlassCard(modifier: Modifier=Modifier, content: @Composable ColumnScope.()->Unit) {
  Surface(modifier=modifier, shape=RoundedCornerShape(23.dp), color=Panel, border=BorderStroke(1.dp,Color.White.copy(alpha=.13f)), shadowElevation=8.dp) { Column(content=content) }
 }
-@Composable private fun HomePage(games: List<Game>, done: Int, hours: Int, yearCount: Int, add:()->Unit, open:(Game)->Unit, stats:()->Unit) {
- Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=17.dp), verticalArrangement=Arrangement.spacedBy(14.dp)) {
-  GlassCard(Modifier.fillMaxWidth()) { Row(Modifier.padding(17.dp),verticalAlignment=Alignment.CenterVertically) {
-   Box(Modifier.size(54.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Violet,Color(0xFF542B9A)))),contentAlignment=Alignment.Center) { Icon(Icons.Default.SportsEsports,null,tint=Ink,modifier=Modifier.size(28.dp)) }
-   Spacer(Modifier.width(13.dp)); Column { Text("Твоя игровая вселенная",color=Ink,fontSize=16.sp,fontWeight=FontWeight.SemiBold); Text("Сохраняй истории, которые важны ✦",color=Muted,fontSize=11.sp) }
+@Composable private fun HomePage(
+ games: List<Game>, done: Int, hours: Int, yearCount: Int,
+ add:()->Unit, open:(Game)->Unit, stats:()->Unit,
+ gamesTab:()->Unit, wishlist:()->Unit, characters:()->Unit
+) {
+ val year=LocalDate.now().year
+ val monthCounts=(1..12).map { m -> val p="%04d-%02d".format(year,m); games.count { it.completedAt.startsWith(p) } }
+ val maxMonth=(monthCounts.maxOrNull() ?: 0).coerceAtLeast(1)
+ Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=18.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+  GlassCard(Modifier.fillMaxWidth()) { Row(Modifier.fillMaxWidth().padding(18.dp),verticalAlignment=Alignment.CenterVertically) {
+   Box(Modifier.size(62.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Color(0xFFC28AFF),Color(0xFF7135C7)))),contentAlignment=Alignment.Center) { Icon(Icons.Default.SportsEsports,null,tint=Ink,modifier=Modifier.size(31.dp)) }
+   Spacer(Modifier.width(15.dp)); Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) { Text("Твоя игровая вселенная",color=Ink,fontSize=17.sp,fontWeight=FontWeight.Bold); Text("Сохраняй истории, которые важны ✦",color=Muted,fontSize=11.sp) }
+   Icon(Icons.Default.ChevronRight,null,tint=Color(0xFFD8B8FF))
   } }
-  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+  Row(horizontalArrangement=Arrangement.spacedBy(9.dp)) {
    Metric("ВСЕГО ИГР",games.size.toString(),Icons.Default.SportsEsports,Modifier.weight(1f))
    Metric("ПРОЙДЕНО",done.toString(),Icons.Default.CheckCircle,Modifier.weight(1f))
    Metric("ЧАСОВ",hours.toString(),Icons.Default.Schedule,Modifier.weight(1f))
   }
-  GlassCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
-   Text("ТВОЯ ИСТОРИЯ · ${LocalDate.now().year}",color=Color(0xFFD8B8FF),fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp)
-   Text("Каждая игра —\nотдельная глава.",color=Ink,fontSize=25.sp,fontWeight=FontWeight.Bold,lineHeight=29.sp)
-   Text("$yearCount игр завершено в этом году",color=Muted,fontSize=12.sp)
-   Row(Modifier.fillMaxWidth().height(62.dp),horizontalArrangement=Arrangement.spacedBy(5.dp),verticalAlignment=Alignment.Bottom) {
-    val bars=listOf(18,30,24,42,34,52,39,61,48,70,56,83,65,92)
-    bars.forEach { h -> Box(Modifier.weight(1f).height(h.dp).clip(RoundedCornerShape(topStart=5.dp,topEnd=5.dp)).background(Brush.verticalGradient(listOf(Violet,Color(0x335C2C9B))))) }
+  GlassCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(19.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+   Text("ТВОЯ ИСТОРИЯ · ${year}",color=Color(0xFFD8B8FF),fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.8.sp)
+   Text("Каждая игра —\nотдельная глава.",color=Ink,fontSize=27.sp,fontWeight=FontWeight.ExtraBold,lineHeight=31.sp)
+   Text("${yearCount} игр завершено в этом году",color=Muted,fontSize=13.sp)
+   Row(Modifier.fillMaxWidth().height(100.dp),horizontalArrangement=Arrangement.spacedBy(6.dp),verticalAlignment=Alignment.Bottom) {
+    monthCounts.forEach { count -> val h=if(count==0)5.dp else (12f+78f*count/maxMonth).dp; Box(Modifier.weight(1f).height(h).clip(RoundedCornerShape(topStart=7.dp,topEnd=7.dp)).background(Brush.verticalGradient(listOf(Color(0xFFC184FF),Color(0xFF6D35B5),Color(0x66552A91))))) }
    }
-   TextButton(onClick=stats) { Text("Открыть годовой отчёт →",color=Color(0xFFD8B8FF)) }
+   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) { Text("ЯНВ",color=Muted,fontSize=8.sp); Text("ИЮН",color=Muted,fontSize=8.sp); Text("ДЕК",color=Muted,fontSize=8.sp) }
+   TextButton(onClick=stats) { Text("Открыть годовой отчёт  →",color=Color(0xFFD8B8FF),fontWeight=FontWeight.SemiBold) }
   } }
-  Row(verticalAlignment=Alignment.CenterVertically) { Text("Недавно в библиотеке",color=Ink,fontSize=16.sp,fontWeight=FontWeight.SemiBold); Spacer(Modifier.weight(1f)); Text("МОИ ИГРЫ",color=Muted,fontSize=9.sp) }
-  games.take(4).forEach { GameRow(it) { open(it) } }
-  Button(onClick=add,modifier=Modifier.fillMaxWidth().height(52.dp),shape=RoundedCornerShape(17.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF8747D7))) { Icon(Icons.Default.Add,null); Spacer(Modifier.width(8.dp)); Text("Добавить игру") }
-  Spacer(Modifier.height(8.dp))
+  Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
+   Text("Быстрый доступ",color=Ink,fontSize=17.sp,fontWeight=FontWeight.Bold)
+   Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+    QuickAction("Мои игры",Icons.Default.SportsEsports,gamesTab,Modifier.weight(1f))
+    QuickAction("Желаемое",Icons.Default.Favorite,wishlist,Modifier.weight(1f))
+    QuickAction("Персонажи",Icons.Default.Star,characters,Modifier.weight(1f))
+    QuickAction("Отчёт",Icons.Default.BarChart,stats,Modifier.weight(1f))
+   }
+  }
+  Row(verticalAlignment=Alignment.CenterVertically) { Text("Недавно в библиотеке",color=Ink,fontSize=17.sp,fontWeight=FontWeight.Bold); Spacer(Modifier.weight(1f)); TextButton(onClick=gamesTab,contentPadding=PaddingValues(0.dp)) { Text("ВСЕ ИГРЫ →",color=Color(0xFFD8B8FF),fontSize=9.sp) } }
+  if(games.isEmpty()) EmptyState(Icons.Default.SportsEsports,"Твоя история начинается здесь","Добавь первую игру вручную или найди её в онлайн-каталоге.","Добавить игру",add)
+  else { games.take(4).forEach { GameRow(it) { open(it) } }; OutlinedButton(onClick=add,modifier=Modifier.fillMaxWidth().height(52.dp),shape=RoundedCornerShape(17.dp),border=BorderStroke(1.dp,Violet.copy(alpha=.65f)),colors=ButtonDefaults.outlinedButtonColors(contentColor=Color(0xFFD8B8FF))) { Icon(Icons.Default.Add,null); Spacer(Modifier.width(8.dp)); Text("Добавить игру") } }
+  Spacer(Modifier.height(6.dp))
  }
 }
-@Composable private fun Metric(label:String,value:String,icon:androidx.compose.ui.graphics.vector.ImageVector,modifier:Modifier) {
- GlassCard(modifier) { Column(Modifier.padding(vertical=13.dp,horizontal=3.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-  Icon(icon,null,tint=Color(0xFFD8B8FF)); Spacer(Modifier.height(6.dp)); Text(value,color=Ink,fontSize=19.sp,fontWeight=FontWeight.Bold); Text(label,color=Muted,fontSize=8.sp)
+
+@Composable private fun QuickAction(label:String,icon:androidx.compose.ui.graphics.vector.ImageVector,click:()->Unit,modifier:Modifier=Modifier) {
+ Surface(onClick=click,modifier=modifier.height(92.dp),shape=RoundedCornerShape(17.dp),color=Color(0xB52A1D43),border=BorderStroke(1.dp,Color.White.copy(alpha=.11f))) {
+  Column(Modifier.fillMaxSize().padding(7.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) { Icon(icon,null,tint=Color(0xFFD7B0FF),modifier=Modifier.size(23.dp)); Spacer(Modifier.height(7.dp)); Text(label,color=Ink,fontSize=9.sp,fontWeight=FontWeight.SemiBold,maxLines=1) }
+ }
+}
+
+@Composable private fun EmptyState(icon:androidx.compose.ui.graphics.vector.ImageVector,title:String,subtitle:String,action:String,click:()->Unit) {
+ GlassCard(Modifier.fillMaxWidth()) { Column(Modifier.fillMaxWidth().padding(horizontal=22.dp,vertical=27.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(10.dp)) {
+  Box(Modifier.size(64.dp).clip(CircleShape).background(Color(0xFF6F3AA0).copy(alpha=.28f)),contentAlignment=Alignment.Center) { Icon(icon,null,tint=Color(0xFFD7B0FF),modifier=Modifier.size(30.dp)) }
+  Text(title,color=Ink,fontSize=16.sp,fontWeight=FontWeight.Bold)
+  Text(subtitle,color=Muted,fontSize=11.sp,lineHeight=16.sp)
+  Button(onClick=click,shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF8747D7))) { Text(action) }
  } }
 }
+
+@Composable private fun Metric(label:String,value:String,icon:androidx.compose.ui.graphics.vector.ImageVector,modifier:Modifier) {
+ GlassCard(modifier) { Column(Modifier.fillMaxWidth().padding(vertical=13.dp,horizontal=3.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
+  Icon(icon,null,tint=Color(0xFFD8B8FF),modifier=Modifier.size(22.dp)); Text(value,color=Ink,fontSize=20.sp,fontWeight=FontWeight.ExtraBold); Text(label,color=Muted,fontSize=8.sp,fontWeight=FontWeight.Medium,maxLines=1)
+ } }
+}
+
 @Composable private fun GamesPage(games:List<Game>,add:()->Unit,open:(Game)->Unit,title:String="Мои игры") {
- var filter by remember { mutableStateOf("Все") }
- val filtered=games.filter { filter=="Все" || it.status==filter }
- Column(Modifier.fillMaxWidth().padding(horizontal=16.dp)) {
-  Row(verticalAlignment=Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(title,color=Ink,fontSize=23.sp,fontWeight=FontWeight.Bold); Text("${games.size} игр в коллекции",color=Muted,fontSize=11.sp) }; IconButton(onClick=add) { Icon(Icons.Default.Add,null,tint=Violet) } }
-  Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) { listOf("Все","Играю","Пройдена","Брошена","Хочу пройти").forEach { FilterChip(selected=filter==it,onClick={filter=it},label={Text(it,fontSize=10.sp)}) } }
-  LazyColumn(verticalArrangement=Arrangement.spacedBy(9.dp),contentPadding=PaddingValues(top=10.dp,bottom=15.dp)) { items(filtered,key={it.id}) { GameRow(it) { open(it) } } }
- }
-}
-@Composable private fun GameRow(game:Game,click:()->Unit) {
- Surface(onClick=click,shape=RoundedCornerShape(17.dp),color=Color(0x99271D40),border=BorderStroke(1.dp,Color.White.copy(alpha=.08f))) {
-  Row(Modifier.fillMaxWidth().padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
-   if(game.coverUrl.isNotBlank()) AsyncImage(model=game.coverUrl,contentDescription=game.title,modifier=Modifier.size(53.dp).clip(RoundedCornerShape(11.dp)))
-   else Box(Modifier.size(53.dp).clip(RoundedCornerShape(11.dp)).background(Brush.linearGradient(listOf(Color(0xFF8A5CC1),Color(0xFF30234E)))),contentAlignment=Alignment.Center) { Icon(Icons.Default.SportsEsports,null,tint=Ink) }
-   Spacer(Modifier.width(11.dp)); Column(Modifier.weight(1f)) { Text(game.title,color=Ink,fontSize=13.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis); Text("${game.status} · ${game.hours} ч",color=Muted,fontSize=10.sp) }
-   if(game.rating>0) Text("★ ${game.rating}",color=Color(0xFFD8B8FF),fontWeight=FontWeight.Bold,fontSize=11.sp) else Icon(Icons.Default.ChevronRight,null,tint=Muted)
+ var filter by remember(title) { mutableStateOf("Все") }; var query by remember(title) { mutableStateOf("") }
+ val filtered=games.filter { (filter=="Все" || it.status==filter) && (query.isBlank() || it.title.contains(query,ignoreCase=true)) }
+ Column(Modifier.fillMaxSize().padding(horizontal=17.dp)) {
+  Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.padding(top=7.dp,bottom=8.dp)) {
+   Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) { Text(title,color=Ink,fontSize=25.sp,fontWeight=FontWeight.ExtraBold); Text("${games.size} игр в коллекции",color=Muted,fontSize=11.sp) }
+   IconButton(onClick=add) { Icon(Icons.Default.Add,null,tint=Color(0xFFC184FF),modifier=Modifier.size(29.dp)) }
   }
- }
-}
-@Composable private fun CatalogPage(query:String,onQuery:(String)->Unit,results:List<CatalogGame>,busy:Boolean,apiKey:String,search:()->Unit,add:(CatalogGame)->Unit) {
- Column(Modifier.fillMaxWidth().padding(horizontal=16.dp)) {
-  Text("Каталог игр",color=Ink,fontSize=23.sp,fontWeight=FontWeight.Bold)
-  Text("Ищи игры по огромной базе RAWG",color=Muted,fontSize=11.sp)
+  OutlinedTextField(query,{query=it},modifier=Modifier.fillMaxWidth(),singleLine=true,placeholder={Text("Найти игру в библиотеке…",fontSize=12.sp)},leadingIcon={Icon(Icons.Default.Search,null,tint=Muted)},shape=RoundedCornerShape(16.dp),colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Violet,unfocusedBorderColor=Color.White.copy(alpha=.15f),focusedTextColor=Ink,unfocusedTextColor=Ink,cursorColor=Violet))
   Spacer(Modifier.height(10.dp))
-  Row(verticalAlignment=Alignment.CenterVertically) {
-   OutlinedTextField(query,onQuery,modifier=Modifier.weight(1f),singleLine=true,placeholder={Text("Название игры…")},shape=RoundedCornerShape(15.dp))
-   IconButton(onClick=search,enabled=!busy) { Icon(Icons.Default.Search,null,tint=Violet) }
+  Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+   listOf("Все","Играю","Пройдена","Брошена","Хочу пройти").forEach { item -> FilterChip(selected=filter==item,onClick={filter=item},label={Text(item,fontSize=11.sp)},shape=RoundedCornerShape(13.dp),colors=FilterChipDefaults.filterChipColors(selectedContainerColor=Color(0xFF8A4BD1),selectedLabelColor=Ink,labelColor=Muted)) }
   }
-  if(apiKey.isBlank()) Text("Добавь RAWG API key в настройках, чтобы включить каталог.",color=Color(0xFFFFC078),fontSize=12.sp)
-  if(busy) LinearProgressIndicator(Modifier.fillMaxWidth(),color=Violet)
-  LazyColumn(verticalArrangement=Arrangement.spacedBy(9.dp),contentPadding=PaddingValues(vertical=12.dp)) {
-   items(results,key={it.id}) { item ->
-    Surface(shape=RoundedCornerShape(17.dp),color=Color(0x99271D40),border=BorderStroke(1.dp,Color.White.copy(alpha=.08f))) {
-     Row(Modifier.fillMaxWidth().padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
-      if(item.cover.isNotBlank()) AsyncImage(model=item.cover,contentDescription=item.title,modifier=Modifier.size(width=72.dp,height=52.dp).clip(RoundedCornerShape(9.dp)))
-      else Box(Modifier.size(72.dp,52.dp).background(Color(0xFF40305D),RoundedCornerShape(9.dp)))
-      Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)) { Text(item.title,color=Ink,fontWeight=FontWeight.SemiBold,fontSize=12.sp,maxLines=2); Text(item.released,color=Muted,fontSize=10.sp); Text(item.genres,color=Muted,fontSize=9.sp,maxLines=1) }
-      IconButton(onClick={add(item)}) { Icon(Icons.Default.AddCircle,null,tint=Violet) }
+  if(filtered.isEmpty()) { Box(Modifier.fillMaxSize().padding(top=18.dp),contentAlignment=Alignment.TopCenter) { EmptyState(Icons.Default.SportsEsports,if(games.isEmpty())"Библиотека пока пуста" else "Ничего не найдено",if(games.isEmpty())"Добавь игру — и она появится в твоей истории." else "Попробуй изменить запрос или выбрать другой статус.",if(games.isEmpty())"Добавить игру" else "Сбросить фильтр",{if(games.isEmpty())add() else {query="";filter="Все"}}) } }
+  else LazyColumn(modifier=Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(9.dp),contentPadding=PaddingValues(top=12.dp,bottom=18.dp)) { items(filtered,key={it.id}) { game -> GameRow(game) { open(game) } } }
+ }
+}
+
+@Composable private fun GameRow(game:Game,click:()->Unit) {
+ Surface(onClick=click,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(18.dp),color=Color(0xB52A1D43),border=BorderStroke(1.dp,Color.White.copy(alpha=.10f)),shadowElevation=4.dp) {
+  Row(Modifier.fillMaxWidth().padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
+   if(game.coverUrl.isNotBlank()) AsyncImage(model=game.coverUrl,contentDescription=game.title,modifier=Modifier.size(width=72.dp,height=82.dp).clip(RoundedCornerShape(12.dp)))
+   else Box(Modifier.size(72.dp,82.dp).clip(RoundedCornerShape(12.dp)).background(Brush.linearGradient(listOf(Color(0xFF8A5CC1),Color(0xFF30234E)))),contentAlignment=Alignment.Center) { Icon(Icons.Default.SportsEsports,null,tint=Ink,modifier=Modifier.size(29.dp)) }
+   Spacer(Modifier.width(13.dp)); Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+    Text(game.title,color=Ink,fontSize=14.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
+    Text(listOf(game.releaseDate.take(4),game.genres,game.platforms).filter{it.isNotBlank()}.joinToString(" · ").ifBlank{"Игровая история"},color=Muted,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) { Surface(shape=RoundedCornerShape(8.dp),color=Color(0xFF8C55CB).copy(alpha=.22f)) { Text(game.status,color=Color(0xFFE0C8FF),fontSize=9.sp,modifier=Modifier.padding(horizontal=8.dp,vertical=4.dp)) }; Text("${game.hours} ч",color=Muted,fontSize=10.sp) }
+   }
+   if(game.rating>0) Text("★ ${"%.1f".format(game.rating)}",color=Color(0xFFFFD18B),fontWeight=FontWeight.Bold,fontSize=12.sp) else Icon(Icons.Default.ChevronRight,null,tint=Muted)
+  }
+ }
+}
+
+@Composable private fun CatalogPage(query:String,onQuery:(String)->Unit,results:List<CatalogGame>,busy:Boolean,apiKey:String,message:String,search:()->Unit,add:(CatalogGame)->Unit) {
+ Column(Modifier.fillMaxSize().padding(horizontal=17.dp)) {
+  Text("Каталог игр",color=Ink,fontSize=25.sp,fontWeight=FontWeight.ExtraBold,modifier=Modifier.padding(top=7.dp))
+  Text(if(apiKey.isBlank())"Поиск по магазину Steam — без API-ключа" else "Поиск по каталогу RAWG",color=Muted,fontSize=11.sp)
+  Spacer(Modifier.height(14.dp))
+  Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+   OutlinedTextField(query,onQuery,modifier=Modifier.weight(1f),singleLine=true,placeholder={Text("Название игры…",fontSize=12.sp)},leadingIcon={Icon(Icons.Default.Search,null,tint=Muted)},shape=RoundedCornerShape(16.dp),colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Violet,unfocusedBorderColor=Color.White.copy(alpha=.18f),focusedTextColor=Ink,unfocusedTextColor=Ink,cursorColor=Violet))
+   Button(onClick=search,enabled=!busy && query.isNotBlank(),modifier=Modifier.height(55.dp),shape=RoundedCornerShape(15.dp),contentPadding=PaddingValues(horizontal=15.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF8747D7))) { Icon(Icons.Default.Search,null) }
+  }
+  if(apiKey.isBlank()) Text("RAWG API key необязателен: без него используется каталог Steam Store.",color=Color(0xFFD7B0FF),fontSize=10.sp,modifier=Modifier.padding(top=8.dp))
+  if(message.isNotBlank()) Text(message,color=Color(0xFFFFC4A5),fontSize=11.sp,modifier=Modifier.padding(top=8.dp))
+  if(busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top=8.dp),color=Violet,trackColor=Color.White.copy(alpha=.08f))
+  if(results.isEmpty() && !busy) { Spacer(Modifier.height(18.dp)); EmptyState(Icons.Default.TravelExplore,"Найди следующую игру","Ищи по названию. Добавляй игры в библиотеку одним нажатием — обложка и данные сохранятся автоматически.","Искать игры",search) }
+  else LazyColumn(modifier=Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(10.dp),contentPadding=PaddingValues(top=14.dp,bottom=18.dp)) {
+   items(results,key={it.source+it.id}) { item -> Surface(shape=RoundedCornerShape(17.dp),color=Color(0xB52A1D43),border=BorderStroke(1.dp,Color.White.copy(alpha=.10f))) {
+    Row(Modifier.fillMaxWidth().padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
+     if(item.cover.isNotBlank()) AsyncImage(model=item.cover,contentDescription=item.title,modifier=Modifier.size(width=78.dp,height=62.dp).clip(RoundedCornerShape(10.dp))) else Box(Modifier.size(78.dp,62.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF40305D)),contentAlignment=Alignment.Center) { Icon(Icons.Default.SportsEsports,null,tint=Muted) }
+     Spacer(Modifier.width(11.dp)); Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) { Text(item.title,color=Ink,fontWeight=FontWeight.Bold,fontSize=12.sp,maxLines=2); Text(listOf(item.released.take(4),item.genres,item.platforms).filter{it.isNotBlank()}.joinToString(" · ").ifBlank{if(item.source=="steamstore")"Steam Store" else "RAWG"},color=Muted,fontSize=9.sp,maxLines=1) }
+     IconButton(onClick={add(item)}) { Icon(Icons.Default.AddCircle,null,tint=Color(0xFFC184FF),modifier=Modifier.size(27.dp)) }
+    }
+   } }
+  }
+ }
+}
+
+@Composable private fun CharactersPage(chars:List<FavoriteCharacter>,add:()->Unit,delete:(Long)->Unit) {
+ Column(Modifier.fillMaxSize().padding(horizontal=17.dp)) {
+  Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.padding(top=12.dp,bottom=12.dp)) {
+   Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) { Text("Любимые персонажи",color=Ink,fontSize=24.sp,fontWeight=FontWeight.ExtraBold); Text("Герои, которых не забыть · ${chars.size}",color=Muted,fontSize=11.sp) }
+   IconButton(onClick=add) { Icon(Icons.Default.Add,null,tint=Color(0xFFC184FF),modifier=Modifier.size(29.dp)) }
+  }
+  if(chars.isEmpty()) EmptyState(Icons.Default.Favorite,"Здесь будут твои герои","Собирай персонажей из любимых игр, добавляй изображения и личные заметки.","Добавить персонажа",add)
+  else androidx.compose.foundation.lazy.grid.LazyVerticalGrid(columns=androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),modifier=Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(11.dp),horizontalArrangement=Arrangement.spacedBy(11.dp),contentPadding=PaddingValues(bottom=18.dp)) {
+   items(chars.size,key={chars[it].id}) { index -> val character=chars[index]
+    Surface(shape=RoundedCornerShape(18.dp),color=Color(0xB52A1D43),border=BorderStroke(1.dp,Color.White.copy(alpha=.10f))) {
+     Column {
+      if(character.imageUrl.isNotBlank()) AsyncImage(model=character.imageUrl,contentDescription=character.name,modifier=Modifier.fillMaxWidth().height(160.dp)) else Box(Modifier.fillMaxWidth().height(160.dp).background(Brush.linearGradient(listOf(Color(0xFF7543A7),Color(0xFF261A3C))),contentAlignment=Alignment.Center) { Icon(Icons.Default.Person,null,tint=Color(0xFFD7B0FF),modifier=Modifier.size(56.dp)) }
+      Column(Modifier.padding(11.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) { Text(character.name,color=Ink,fontWeight=FontWeight.Bold,fontSize=13.sp,maxLines=1,overflow=TextOverflow.Ellipsis); Text(character.gameTitle.ifBlank{"Игра не указана"},color=Muted,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis); if(character.note.isNotBlank()) Text(character.note,color=Muted,fontSize=9.sp,maxLines=2,overflow=TextOverflow.Ellipsis); TextButton(onClick={delete(character.id)},contentPadding=PaddingValues(0.dp)) { Icon(Icons.Default.DeleteOutline,null,tint=Muted,modifier=Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Удалить",color=Muted,fontSize=10.sp) } }
      }
     }
    }
   }
  }
 }
-@Composable private fun CharactersPage(chars:List<FavoriteCharacter>,add:()->Unit,delete:(Long)->Unit) {
- Column(Modifier.fillMaxWidth().padding(17.dp)) {
-  Row(verticalAlignment=Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text("Любимые персонажи",color=Ink,fontSize=22.sp,fontWeight=FontWeight.Bold); Text("Герои, которых не забыть",color=Muted,fontSize=11.sp) }; IconButton(onClick=add) { Icon(Icons.Default.Add,null,tint=Violet) } }
-  LazyColumn(verticalArrangement=Arrangement.spacedBy(9.dp),contentPadding=PaddingValues(top=12.dp)) {
-   items(chars,key={it.id}) { c -> Surface(shape=RoundedCornerShape(16.dp),color=Panel) {
-    Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
-     if(c.imageUrl.isNotBlank()) AsyncImage(c.imageUrl,c.name,Modifier.size(56.dp).clip(RoundedCornerShape(12.dp))) else Icon(Icons.Default.Person,null,tint=Violet,modifier=Modifier.size(48.dp))
-     Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) { Text(c.name,color=Ink,fontWeight=FontWeight.SemiBold); Text(c.gameTitle,color=Muted,fontSize=11.sp); if(c.note.isNotBlank()) Text(c.note,color=Muted,fontSize=10.sp) }
-     IconButton(onClick={delete(c.id)}) { Icon(Icons.Default.DeleteOutline,null,tint=Muted) }
-    }
-   } }
-  }
- }
-}
+
 @Composable private fun StatsPage(games:List<Game>,done:Int,hours:Int,yearGames:List<Game>,year:String) {
- val average=games.filter { it.rating>0 }.map { it.rating }.average().takeIf { it.isFinite() } ?: 0.0
- val top=games.filter { it.rating>0 }.sortedByDescending { it.rating }.take(5)
- Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(17.dp),verticalArrangement=Arrangement.spacedBy(13.dp)) {
-  Text("Твой год в играх",color=Ink,fontSize=24.sp,fontWeight=FontWeight.Bold)
-  Text("SAVEPOINT WRAPPED · $year",color=Color(0xFFD8B8FF),fontSize=10.sp,letterSpacing=2.sp)
-  GlassCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(19.dp)) {
-   Text("ТВОЙ ИГРОВОЙ ГОД",color=Muted,fontSize=10.sp,letterSpacing=1.4.sp)
-   Text("${yearGames.size}",color=Ink,fontSize=54.sp,fontWeight=FontWeight.ExtraBold)
-   Text("игр в твоей истории",color=Muted,fontSize=13.sp)
-   Spacer(Modifier.height(12.dp))
-   Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { Metric("ЧАСОВ",yearGames.sumOf{it.hours}.toString(),Icons.Default.Schedule,Modifier.weight(1f)); Metric("ОЦЕНКА",String.format("%.1f",average),Icons.Default.Star,Modifier.weight(1f)) }
+ val context=LocalContext.current
+ val rated=yearGames.filter{it.rating>0}; val average=rated.map{it.rating}.average().takeIf{it.isFinite()} ?: 0.0
+ val top=yearGames.filter{it.rating>0}.sortedByDescending{it.rating}.take(5)
+ val monthCounts=(1..12).map{m->val p="$year-${m.toString().padStart(2,'0')}";games.count{it.completedAt.startsWith(p)}}
+ val maxMonth=(monthCounts.maxOrNull() ?: 0).coerceAtLeast(1)
+ Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=17.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(15.dp)) {
+  Text("Твой год в играх",color=Ink,fontSize=26.sp,fontWeight=FontWeight.ExtraBold); Text("SAVEPOINT WRAPPED · ${year}",color=Color(0xFFD8B8FF),fontSize=10.sp,letterSpacing=2.2.sp)
+  GlassCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+   Text("ТВОЙ ИГРОВОЙ ГОД",color=Muted,fontSize=10.sp,letterSpacing=1.6.sp); Text("${yearGames.size}",color=Ink,fontSize=66.sp,fontWeight=FontWeight.ExtraBold,lineHeight=68.sp); Text("игр в твоей истории",color=Muted,fontSize=13.sp); Spacer(Modifier.height(9.dp))
+   Row(horizontalArrangement=Arrangement.spacedBy(9.dp)) { Metric("ЧАСОВ",yearGames.sumOf{it.hours}.toString(),Icons.Default.Schedule,Modifier.weight(1f)); Metric("СРЕДНЯЯ ОЦЕНКА","%.1f".format(average),Icons.Default.Star,Modifier.weight(1f)) }
   } }
-  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { Metric("ВСЕГО ИГР",games.size.toString(),Icons.Default.SportsEsports,Modifier.weight(1f)); Metric("ПРОЙДЕНО",done.toString(),Icons.Default.EmojiEvents,Modifier.weight(1f)); Metric("ЧАСОВ",hours.toString(),Icons.Default.Schedule,Modifier.weight(1f)) }
-  GlassCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(17.dp)) {
-   Text("Топ твоих игр",color=Ink,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
-   top.forEachIndexed { index,g -> Row(Modifier.fillMaxWidth().padding(vertical=7.dp),verticalAlignment=Alignment.CenterVertically) { Text("${index+1}",color=Violet,fontWeight=FontWeight.Bold); Spacer(Modifier.width(12.dp)); Text(g.title,color=Ink,modifier=Modifier.weight(1f),fontSize=12.sp); Text("★ ${g.rating}",color=Color(0xFFD8B8FF),fontSize=11.sp) } }
-   if(top.isEmpty()) Text("Добавляй оценки — здесь появится твой рейтинг.",color=Muted,fontSize=11.sp)
+  Row(horizontalArrangement=Arrangement.spacedBy(9.dp)) { Metric("ВСЕГО ИГР",games.size.toString(),Icons.Default.SportsEsports,Modifier.weight(1f)); Metric("ПРОЙДЕНО",done.toString(),Icons.Default.EmojiEvents,Modifier.weight(1f)); Metric("ЧАСОВ",hours.toString(),Icons.Default.Schedule,Modifier.weight(1f)) }
+  GlassCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(17.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+   Text("Твоя игровая активность",color=Ink,fontSize=17.sp,fontWeight=FontWeight.Bold); Text("Завершённые игры по месяцам",color=Muted,fontSize=10.sp)
+   Row(Modifier.fillMaxWidth().height(112.dp),horizontalArrangement=Arrangement.spacedBy(6.dp),verticalAlignment=Alignment.Bottom) { monthCounts.forEach{count->val h=if(count==0)5.dp else (10f+88f*count/maxMonth).dp; Box(Modifier.weight(1f).height(h).clip(RoundedCornerShape(topStart=5.dp,topEnd=5.dp)).background(Brush.verticalGradient(listOf(Color(0xFFC184FF),Color(0xFF7135B5)))))} }
+   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text("ЯНВ",color=Muted,fontSize=8.sp);Text("ИЮН",color=Muted,fontSize=8.sp);Text("ДЕК",color=Muted,fontSize=8.sp)}
   } }
-  Text("Статусы",color=Ink,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
-  listOf("Пройдена","Играю","Брошена","Хочу пройти").forEach { status ->
-   val count=games.count{it.status==status}
-   Column { Row { Text(status,color=Muted,fontSize=12.sp); Spacer(Modifier.weight(1f)); Text(count.toString(),color=Ink,fontSize=12.sp) }; Spacer(Modifier.height(5.dp)); Box(Modifier.fillMaxWidth().height(7.dp).clip(CircleShape).background(Color.White.copy(alpha=.08f))) { Box(Modifier.fillMaxWidth(if(games.isEmpty())0f else count.toFloat()/games.size).fillMaxHeight().background(Violet,CircleShape)) } }
-  }
+  GlassCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(17.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+   Text("Топ твоих игр",color=Ink,fontSize=17.sp,fontWeight=FontWeight.Bold)
+   if(top.isEmpty()) Text("Добавляй оценки — здесь появится твой личный рейтинг.",color=Muted,fontSize=11.sp)
+   top.forEachIndexed{index,g->Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+    Text("${index+1}",color=Color(0xFFD7B0FF),fontWeight=FontWeight.ExtraBold,fontSize=14.sp)
+    if(g.coverUrl.isNotBlank()) AsyncImage(g.coverUrl,g.title,Modifier.size(38.dp,46.dp).clip(RoundedCornerShape(7.dp)))
+    Column(Modifier.weight(1f)){Text(g.title,color=Ink,fontSize=11.sp,fontWeight=FontWeight.SemiBold,maxLines=1);Text("${g.hours} ч · ${g.status}",color=Muted,fontSize=9.sp)}
+    Text("★ ${"%.1f".format(g.rating)}",color=Color(0xFFFFD18B),fontSize=11.sp,fontWeight=FontWeight.Bold)
+   }}
+  } }
+  GlassCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(17.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+   Text("Статусы библиотеки",color=Ink,fontSize=17.sp,fontWeight=FontWeight.Bold)
+   listOf("Пройдена","Играю","Брошена","Хочу пройти").forEach{status->val count=games.count{it.status==status};Column(verticalArrangement=Arrangement.spacedBy(5.dp)){
+    Row{Text(status,color=Muted,fontSize=11.sp);Spacer(Modifier.weight(1f));Text(count.toString(),color=Ink,fontSize=11.sp,fontWeight=FontWeight.SemiBold)}
+    Box(Modifier.fillMaxWidth().height(7.dp).clip(CircleShape).background(Color.White.copy(alpha=.08f))){if(games.isNotEmpty())Box(Modifier.fillMaxWidth(count.toFloat()/games.size).fillMaxHeight().background(Brush.horizontalGradient(listOf(Violet,Color(0xFF7440B4))),CircleShape))}
+   }}
+  } }
+  OutlinedButton(onClick={val text="SAVEPOINT WRAPPED ${year}\nИгры: ${yearGames.size}\nЧасы: ${yearGames.sumOf{it.hours}}\nСредняя оценка: %.1f".format(average)+"\nТоп: "+top.joinToString{it.title};val intent=android.content.Intent(android.content.Intent.ACTION_SEND).apply{type="text/plain";putExtra(android.content.Intent.EXTRA_TEXT,text)};context.startActivity(android.content.Intent.createChooser(intent,"Поделиться игровым годом"))},modifier=Modifier.fillMaxWidth().height(50.dp),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Violet.copy(alpha=.65f)),colors=ButtonDefaults.outlinedButtonColors(contentColor=Color(0xFFD8B8FF))){Icon(Icons.Default.Share,null);Spacer(Modifier.width(8.dp));Text("Поделиться итогами года")}
+  Spacer(Modifier.height(8.dp))
  }
 }
 @Composable private fun SettingsPage(rawg:String,onRawg:(String)->Unit,steam:String,onSteam:(String)->Unit,profile:String,onProfile:(String)->Unit,importing:Boolean,importSteam:()->Unit,message:String) {
