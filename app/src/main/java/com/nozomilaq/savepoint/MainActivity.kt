@@ -346,7 +346,7 @@ class MainActivity : ComponentActivity() {
   Text("Настройки и интеграции",color=Ink,fontSize=22.sp,fontWeight=FontWeight.Bold)
   GlassCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
    Text("Игровой каталог RAWG",color=Ink,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
-   Text("Ключ API нужен для поиска, обложек и метаданных.",color=Muted,fontSize=11.sp)
+   Text("Необязательно: без ключа каталог ищет игры через Steam Store. RAWG добавляет расширенные метаданные.",color=Muted,fontSize=11.sp)
    OutlinedTextField(rawg,onRawg,modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("RAWG API key")})
    Text("Получить ключ: rawg.io/apidocs",color=Color(0xFFD8B8FF),fontSize=11.sp)
    Text("Данные каталога предоставляются RAWG.",color=Muted,fontSize=10.sp)
@@ -363,7 +363,7 @@ class MainActivity : ComponentActivity() {
    Text("Импорт требует публичного списка игр. Существующие игры не дублируются.",color=Muted,fontSize=10.sp)
   } }
   if(message.isNotBlank()) Text(message,color=Color(0xFFD8B8FF),fontSize=12.sp)
-  GlassCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) { Text("SAVEPOINT 0.1.0",color=Ink,fontWeight=FontWeight.Bold); Text("Локальная библиотека · Room · резервное хранение на устройстве",color=Muted,fontSize=11.sp) } }
+  GlassCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) { Text("SAVEPOINT 0.5.0",color=Ink,fontWeight=FontWeight.Bold); Text("Локальная библиотека · Steam · RAWG · SAVEPOINT Wrapped",color=Muted,fontSize=11.sp) } }
  }
 }
 @Composable private fun AddGameDialog(close:()->Unit,save:(Game)->Unit) {
