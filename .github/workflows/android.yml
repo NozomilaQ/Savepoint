@@ -33,33 +33,33 @@ jobs:
           test -s "$APK"
           unzip -t "$APK"
           grep -Fq 'applicationId = "com.nozomilaq.savepoint"' app/build.gradle.kts
-          grep -Fq 'versionCode = 151' app/build.gradle.kts
-          grep -Fq 'versionName = "1.5.1"' app/build.gradle.kts
+          grep -Fq 'versionCode = 152' app/build.gradle.kts
+          grep -Fq 'versionName = "1.5.2"' app/build.gradle.kts
           mkdir -p release-check
-          cp "$APK" release-check/SAVEPOINT-1.5.1.apk
-          sha256sum release-check/SAVEPOINT-1.5.1.apk | tee release-check/SHA256SUMS.txt
+          cp "$APK" release-check/SAVEPOINT-1.5.2.apk
+          sha256sum release-check/SAVEPOINT-1.5.2.apk | tee release-check/SHA256SUMS.txt
           ls -lh release-check/
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SAVEPOINT-1.5.1
+          name: SAVEPOINT-1.5.2
           path: |
-            release-check/SAVEPOINT-1.5.1.apk
+            release-check/SAVEPOINT-1.5.2.apk
             release-check/SHA256SUMS.txt
           retention-days: 90
       - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release SAVEPOINT 1.5.1')
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release SAVEPOINT 1.5.2')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.5.1
-          name: SAVEPOINT 1.5.1
+          tag_name: v1.5.2
+          name: SAVEPOINT 1.5.2
           target_commitish: main
           generate_release_notes: true
           files: |
-            release-check/SAVEPOINT-1.5.1.apk
+            release-check/SAVEPOINT-1.5.2.apk
             release-check/SHA256SUMS.txt
           body: |
-            # SAVEPOINT 1.5.1 — визуальный движок и расширенные карточки Steam
+            # SAVEPOINT 1.5.2 — Soft Glass redesign
 
             ## Интерфейс
             - Добавлен собственный слой отрисовки SAVEPOINT: анимированная атмосферная подсветка, орбитальные детали и единый материал стеклянных поверхностей.
@@ -74,7 +74,7 @@ jobs:
             - Миграция Room 3 → 4 сохраняет существующую библиотеку и записи.
 
             ## Совместимость и данные
-            - Android 12 (API 31) и новее.
+            - Android 12 (API 31) и новее.\n            - Существующая база Room и идентификатор приложения сохранены для миграции и совместимости данных.
             - Steam Web API для импорта библиотеки по публичному профилю и API key; пароль Steam не запрашивается.
             - Steam Store API для описаний, скриншотов, видео и системных требований.
             - RAWG остаётся дополнительным источником каталога при наличии API key.
