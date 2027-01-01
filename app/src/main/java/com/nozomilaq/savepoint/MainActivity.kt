@@ -281,6 +281,7 @@ private fun SavepointApp(db: SavepointDatabase) {
     }
     selected?.let { game ->
         GameDetailDialog(game, sessions.filter { it.gameId == game.id },
+            onMetadata = { updated -> scope.launch { db.games().update(updated) }; selected = updated },
             onClose = { selected = null },
             onEdit = { updated -> scope.launch { db.games().update(updated) }; selected = null },
             onDelete = { scope.launch { db.games().delete(game.id) }; selected = null },
@@ -935,57 +936,156 @@ private fun GameEditorDialog(game: Game?, onDismiss: () -> Unit, onSave: (Game) 
     }
 }
 @Composable
-private fun GameDetailDialog(game: Game, sessions: List<GameSession>, onClose: () -> Unit,
+private fun GameDetailDialog(game: Game, sessions: List<GameSession>, onMetadata: (Game) -> Unit, onClose: () -> Unit,
                              onEdit: (Game) -> Unit, onDelete: () -> Unit, onToggleFavorite: () -> Unit,
                              onAddSession: (Int, String) -> Unit, onDeleteSession: (Long, Int) -> Unit) {
     var edit by remember(game.id) { mutableStateOf(false) }
     var addSession by remember(game.id) { mutableStateOf(false) }
+    var loadingStore by remember(game.id) { mutableStateOf(false) }
+    var storeError by remember(game.id) { mutableStateOf("") }
+    val context = LocalContext.current
     val totalMinutes = game.hours * 60 + game.playtimeMinutes
+    LaunchedEffect(game.externalId, game.screenshotsJson) {
+        val appId = game.externalId.substringAfter(":")
+        if ((game.source == "steam" || game.source == "steamstore") &&
+            appId.matches(Regex("\\d+")) && game.screenshotsJson == "[]") {
+            loadingStore = true
+            runCatching { GameServices.steamDetails(appId) }
+                .onSuccess { detail ->
+                    onMetadata(game.copy(
+                        coverUrl = detail.cover.ifBlank { game.coverUrl }, headerImageUrl = detail.headerImage,
+                        description = detail.description, genres = detail.genres, platforms = detail.platforms,
+                        releaseDate = detail.released, screenshotsJson = detail.screenshotsJson, moviesJson = detail.moviesJson,
+                        minimumRequirements = detail.minimumRequirements, recommendedRequirements = detail.recommendedRequirements,
+                        developers = detail.developers, publishers = detail.publishers, metacritic = detail.metacritic, website = detail.website
+                    ))
+                }
+                .onFailure { storeError = it.message ?: "Не удалось загрузить данные Steam" }
+            loadingStore = false
+        }
+    }
+    val screenshots = remember(game.screenshotsJson) {
+        runCatching {
+            val array = JSONArray(game.screenshotsJson)
+            (0 until array.length()).mapNotNull { array.optString(it).takeIf(String::isNotBlank) }
+        }.getOrDefault(emptyList())
+    }
+    val movies = remember(game.moviesJson) {
+        runCatching {
+            val array = JSONArray(game.moviesJson)
+            (0 until array.length()).mapNotNull { index ->
+                array.optJSONObject(index)?.let { it.optString("url") to it.optString("thumbnail") }
+                    ?.takeIf { it.first.isNotBlank() }
+            }
+        }.getOrDefault(emptyList())
+    }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Surface(Modifier.fillMaxWidth().fillMaxHeight(.98f), shape = RoundedCornerShape(30.dp),
-            color = Color(0xFF160E25), border = BorderStroke(1.dp, Color.White.copy(alpha = .14f)), shadowElevation = 24.dp) {
+        Surface(Modifier.fillMaxWidth().fillMaxHeight(.97f), shape = RoundedCornerShape(30.dp),
+            color = Color(0xFF100D1C), border = BorderStroke(1.dp, Color(0x667F68A8)), shadowElevation = 28.dp) {
             Column {
-                Box(Modifier.fillMaxWidth().height(315.dp).background(Color(0xFF2C1B43))) {
-                    if (game.coverUrl.isNotBlank()) AsyncImage(game.coverUrl, game.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x55080012), Color(0x22080012), Color(0xFF160E25)))))
-                    Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Surface(onClick = onClose, shape = CircleShape, color = Color(0x66090016), border = BorderStroke(1.dp, Color.White.copy(alpha = .16f))) {
+                Box(Modifier.fillMaxWidth().height(300.dp).background(Color(0xFF211735))) {
+                    val hero = game.headerImageUrl.ifBlank { game.coverUrl }
+                    if (hero.isNotBlank()) AsyncImage(hero, game.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x2205000B), Color(0x55080012), Color(0xFF100D1C)))))
+                    Row(Modifier.fillMaxWidth().padding(13.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Surface(onClick = onClose, shape = CircleShape, color = Color(0x990A0813), border = BorderStroke(1.dp, Color.White.copy(alpha = .16f))) {
                             Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) { Icon(Icons.Default.ArrowBack, null, tint = White) }
                         }
-                        Surface(onClick = onToggleFavorite, shape = CircleShape, color = Color(0x66090016), border = BorderStroke(1.dp, Color.White.copy(alpha = .16f))) {
+                        Surface(onClick = onToggleFavorite, shape = CircleShape, color = Color(0x990A0813), border = BorderStroke(1.dp, Color.White.copy(alpha = .16f))) {
                             Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
                                 Icon(if (game.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder, null,
                                     tint = if (game.isFavorite) Color(0xFFFF8DB9) else White)
                             }
                         }
                     }
-                    Column(Modifier.align(Alignment.BottomStart).padding(21.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Text(game.platforms.ifBlank { "YOUR GAME LIBRARY" }.uppercase(), color = Lilac, fontSize = 9.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                    Column(Modifier.align(Alignment.BottomStart).padding(20.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text(game.platforms.ifBlank { "SAVEPOINT LIBRARY" }.uppercase(), color = Lilac, fontSize = 9.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
                         Text(game.title, color = White, fontSize = 27.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold)
-                        Text(listOf(game.releaseDate.take(4), game.genres).filter { it.isNotBlank() }.joinToString(" · "),
-                            color = Color(0xFFE0D2EE), fontSize = 11.sp)
+                        Text(listOf(game.releaseDate, game.genres).filter { it.isNotBlank() }.joinToString("  ·  "),
+                            color = Color(0xFFE0D2EE), fontSize = 11.sp, maxLines = 2)
                     }
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 17.dp),
-                    verticalArrangement = Arrangement.spacedBy(17.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    verticalArrangement = Arrangement.spacedBy(19.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
                         InfoPill(game.status, Icons.Default.Bookmark)
                         InfoPill("${totalMinutes / 60} ч ${totalMinutes % 60} мин", Icons.Default.Schedule)
                         if (game.rating > 0) InfoPill("★ ${"%.1f".format(game.rating)}", Icons.Default.Star)
+                        if (game.metacritic > 0) InfoPill("METASCORE ${game.metacritic}", Icons.Default.Grade)
                     }
+                    if (loadingStore) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        CircularProgressIndicator(Modifier.size(16.dp), color = Lilac, strokeWidth = 2.dp)
+                        Text("Загружаем описание, галерею и характеристики Steam…", color = Subtle, fontSize = 11.sp)
+                    }
+                    if (storeError.isNotBlank()) Text(storeError, color = Color(0xFFFFA9B7), fontSize = 11.sp)
                     if (game.description.isNotBlank()) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("ОБ ИГРЕ", color = Lilac, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
-                            Text(game.description.take(1600), color = Subtle, fontSize = 12.sp, lineHeight = 18.sp)
+                        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text("ОБ ИГРЕ", color = Lilac, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
+                            Text(game.description.take(6000), color = Color(0xFFE1D9ED), fontSize = 13.sp, lineHeight = 20.sp)
+                        }
+                    }
+                    if (game.developers.isNotBlank() || game.publishers.isNotBlank() || game.website.isNotBlank()) {
+                        GlassPanel(Modifier.fillMaxWidth()) {
+                            Text("ИЗДАТЕЛЬ И РАЗРАБОТЧИК", color = Lilac, fontSize = 9.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
+                            if (game.developers.isNotBlank()) Text("Разработчик  ·  ${game.developers}", color = White, fontSize = 12.sp)
+                            if (game.publishers.isNotBlank()) Text("Издатель  ·  ${game.publishers}", color = Subtle, fontSize = 12.sp)
+                            if (game.website.isNotBlank()) TextButton(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(game.website))) } }) {
+                                Text("Официальный сайт  ↗", color = Lilac)
+                            }
+                        }
+                    }
+                    if (screenshots.isNotEmpty()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("СКРИНШОТЫ", color = Lilac, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
+                                Spacer(Modifier.weight(1f))
+                                Text("${screenshots.size} кадров", color = Subtle, fontSize = 10.sp)
+                            }
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                items(screenshots) { url ->
+                                    Surface(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } },
+                                        shape = RoundedCornerShape(15.dp), color = Color(0xFF211A30)) {
+                                        AsyncImage(url, "Скриншот ${game.title}", Modifier.size(230.dp, 130.dp), contentScale = ContentScale.Crop)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (movies.isNotEmpty()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Text("ТРЕЙЛЕРЫ И ВИДЕО", color = Lilac, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                items(movies) { movie ->
+                                    Surface(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(movie.first))) } },
+                                        shape = RoundedCornerShape(15.dp), color = Color(0xFF211A30)) {
+                                        Box(Modifier.size(230.dp, 130.dp)) {
+                                            if (movie.second.isNotBlank()) AsyncImage(movie.second, "Трейлер ${game.title}", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                            Box(Modifier.fillMaxSize().background(Color(0x55070010)))
+                                            Icon(Icons.Default.PlayCircleFilled, null, tint = White, modifier = Modifier.align(Alignment.Center).size(48.dp))
+                                        }
+                                    }
+                                }
+                            }
+                            Text("Видео открывается во внешнем проигрывателе.", color = Subtle, fontSize = 9.sp)
+                        }
+                    }
+                    if (game.minimumRequirements.isNotBlank() || game.recommendedRequirements.isNotBlank()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Text("СИСТЕМНЫЕ ТРЕБОВАНИЯ · PC", color = Lilac, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                            if (game.minimumRequirements.isNotBlank()) GlassPanel(Modifier.fillMaxWidth()) {
+                                Text("МИНИМАЛЬНЫЕ", color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text(game.minimumRequirements.take(2200), color = Subtle, fontSize = 11.sp, lineHeight = 17.sp)
+                            }
+                            if (game.recommendedRequirements.isNotBlank()) GlassPanel(Modifier.fillMaxWidth()) {
+                                Text("РЕКОМЕНДУЕМЫЕ", color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text(game.recommendedRequirements.take(2200), color = Subtle, fontSize = 11.sp, lineHeight = 17.sp)
+                            }
                         }
                     }
                     if (game.review.isNotBlank()) {
                         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                            Text("ТВОИ ВПЕЧАТЛЕНИЯ", color = Lilac, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
-                            Surface(shape = RoundedCornerShape(18.dp), color = Color(0xFF251936),
-                                border = BorderStroke(1.dp, Color.White.copy(alpha = .08f))) {
-                                Text(game.review, color = White, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(15.dp))
-                            }
+                            Text("ТВОИ ВПЕЧАТЛЕНИЯ", color = Lilac, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
+                            GlassPanel(Modifier.fillMaxWidth()) { Text(game.review, color = White, fontSize = 12.sp, lineHeight = 18.sp) }
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -998,13 +1098,10 @@ private fun GameDetailDialog(game: Game, sessions: List<GameSession>, onClose: (
                             Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(5.dp)); Text("Записать", fontSize = 11.sp)
                         }
                     }
-                    if (sessions.isEmpty()) {
-                        Text("Пока нет записей. Добавляй игровые сессии — они сохранятся в истории.", color = Subtle, fontSize = 11.sp, lineHeight = 17.sp)
-                    } else sessions.forEach { session ->
-                        Surface(shape = RoundedCornerShape(15.dp), color = Color(0xFF21162F),
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = .07f))) {
-                            Row(Modifier.fillMaxWidth().padding(start = 13.dp, end = 5.dp, top = 8.dp, bottom = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically) {
+                    if (sessions.isEmpty()) Text("Пока нет записей. Добавляй игровые сессии — они сохранятся в истории.", color = Subtle, fontSize = 11.sp, lineHeight = 17.sp)
+                    else sessions.forEach { session ->
+                        GlassPanel(Modifier.fillMaxWidth()) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Text(session.date, color = White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                                     Text("${session.minutes} минут${if (session.note.isNotBlank()) " · ${session.note}" else ""}", color = Subtle, fontSize = 10.sp)
