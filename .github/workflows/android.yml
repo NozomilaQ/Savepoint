@@ -2,7 +2,7 @@ name: Android build and release
 
 on:
   push:
-    branches: [ main, 'release/**' ]
+    branches: [ main, 'release/**', 'redesign/**' ]
   workflow_dispatch:
 
 permissions:
@@ -33,51 +33,44 @@ jobs:
           test -s "$APK"
           unzip -t "$APK"
           grep -Fq 'applicationId = "com.nozomilaq.savepoint"' app/build.gradle.kts
-          grep -Fq 'versionCode = 151' app/build.gradle.kts
-          grep -Fq 'versionName = "1.5.1"' app/build.gradle.kts
+          grep -Fq 'versionCode = 152' app/build.gradle.kts
+          grep -Fq 'versionName = "1.5.2"' app/build.gradle.kts
           mkdir -p release-check
-          cp "$APK" release-check/SAVEPOINT-1.5.1.apk
-          sha256sum release-check/SAVEPOINT-1.5.1.apk | tee release-check/SHA256SUMS.txt
+          cp "$APK" release-check/SAVEPOINT-1.5.2.apk
+          sha256sum release-check/SAVEPOINT-1.5.2.apk | tee release-check/SHA256SUMS.txt
           ls -lh release-check/
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SAVEPOINT-1.5.1
+          name: SAVEPOINT-1.5.2
           path: |
-            release-check/SAVEPOINT-1.5.1.apk
+            release-check/SAVEPOINT-1.5.2.apk
             release-check/SHA256SUMS.txt
           retention-days: 90
       - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release SAVEPOINT 1.5.1')
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release SAVEPOINT 1.5.2')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.5.1
-          name: SAVEPOINT 1.5.1
+          tag_name: v1.5.2
+          name: SAVEPOINT 1.5.2
           target_commitish: main
           generate_release_notes: true
           files: |
-            release-check/SAVEPOINT-1.5.1.apk
+            release-check/SAVEPOINT-1.5.2.apk
             release-check/SHA256SUMS.txt
           body: |
-            # SAVEPOINT 1.5.1 — визуальный движок и расширенные карточки Steam
+            # SAVEPOINT 1.5.2 — Soft Glass redesign
 
-            ## Интерфейс
-            - Добавлен собственный слой отрисовки SAVEPOINT: анимированная атмосферная подсветка, орбитальные детали и единый материал стеклянных поверхностей.
-            - Обновлены фон приложения, навигационная поверхность и панели с более глубоким контрастом и тонкими световыми границами.
+            ## Визуальная система
+            - Светлая воздушная палитра вместо тяжёлого фиолетово-чёрного оформления.
+            - Полупрозрачные поверхности, мягкие границы, спокойные тени и увеличенные скругления.
+            - Новый атмосферный Canvas-фон с медленно движущимися пастельными свечениями и лёгкими световыми деталями.
+            - Обновлены основные материалы карточек, статистических плиток и нижней навигации.
 
-            ## Карточки игр Steam
-            - Подробное описание игры из Steam Store.
-            - Галерея скриншотов и трейлеры/видео с запуском во внешнем проигрывателе.
-            - Минимальные и рекомендуемые системные требования PC.
-            - Разработчик, издатель, сайт, дата релиза и Metacritic, если данные доступны.
-            - Данные загружаются при добавлении из каталога или при открытии импортированной Steam-игры и сохраняются локально.
-            - Миграция Room 3 → 4 сохраняет существующую библиотеку и записи.
+            ## Игры и коллекция
+            - Сохранены библиотека, каталог Steam/RAWG, карточки игр, данные Steam и резервное копирование.
+            - Существующие записи и связи Room сохраняются; applicationId не меняется.
 
-            ## Совместимость и данные
+            ## Совместимость
             - Android 12 (API 31) и новее.
-            - Steam Web API для импорта библиотеки по публичному профилю и API key; пароль Steam не запрашивается.
-            - Steam Store API для описаний, скриншотов, видео и системных требований.
-            - RAWG остаётся дополнительным источником каталога при наличии API key.
-
-            ## Перед обновлением
-            Рекомендуется экспортировать резервную копию. Сборка GitHub Actions подписывается CI debug-ключом; если подписи не совпадают, Android может не разрешить установку поверх предыдущей сборки.
+            - versionCode 152.

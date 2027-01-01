@@ -13,8 +13,8 @@ android {
         applicationId = "com.nozomilaq.savepoint"
         minSdk = 31
         targetSdk = 36
-        versionCode = 151
-        versionName = "1.5.1"
+        versionCode = 152
+        versionName = "1.5.2"
     }
 
     buildFeatures { compose = true }
